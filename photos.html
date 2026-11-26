@@ -1,464 +1,1215 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sélecteur photos</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@100;200;300;400;500&display=swap" rel="stylesheet">
-    <style>
-        body {
-            margin: 2vw;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 0px;
-            font-size: 2.5vh;
-            font-weight: 300;
-            font-family: 'League Spartan', Helvetica, Arial, sans-serif; /* 'Roboto', sans-serif; */ /* Modern font */
-            overflow-wrap: break-word;
-        }
-        
-        #head {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-        }
-        
-        .left, .middle, .right {
-          margin: 2vh;
-        }
-        
-        .left {
-          width: 25vw;
-        }
-        
-        .middle {
-          width: 20vw;
-        }
-        
-        .right {
-          width: 35vw;
-          font-size: 2.5vh;
-        }
-        
-        #search-form {
-            display: flex;
-            flex-direction: column;
-        }
-        .form-group {
-            margin: 0px;
-            margin-bottom: 2.5vh;
-            padding: 0px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sélecteur de photos iNat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #3FA34D;
+    --green-dark: #2C7A37;
+    --green-soft: #E8F4EA;
+    --ink: #1E2A21;
+    --muted: #6B766D;
+    --line: #E2E6DF;
+    --bg: #F6F7F3;
+    --card: #FFFFFF;
+    --danger: #C0392B;
+    --amber: #D9A21B;
+    --amber-dark: #A87A0C;
+    --amber-soft: #FFF8E6;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(30,42,33,.06), 0 4px 14px rgba(30,42,33,.07);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'League Spartan', Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--bg);
+    overflow-wrap: break-word;
+  }
+  a { color: var(--green-dark); }
+  button, input, select { font-family: inherit; font-size: inherit; }
 
-        label {
-            display: block;
-            font-weight: 500;
-            font-size: 2.5vh;
-            margin-bottom: 5px;
-        }
+  /* ---------- header ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 3vw;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 500; letter-spacing: .2px; }
+  .brand svg { width: 28px; height: 28px; color: var(--green); }
+  .brand b { color: var(--green); font-weight: 600; }
+  .brand-sub { color: var(--muted); font-size: 15px; margin-left: auto; }
 
-        input, select, button {
-            padding: 8px;
-            width: 100%;
-            max-width: 25vw;
-            margin-bottom: 10px;
-        }
-        
-        #button, #region, #observer, #species {
-            width: 100%;
-            margin: 0px;
-            margin-top: 0.5vh;
-        }
-        
-        #button {
-            margin-top: 1.5vh;
-        }
+  main { padding: 22px 3vw 60px; max-width: 1700px; margin: 0 auto; }
+  h2, h3 { font-weight: 500; margin: 0; }
+  h2 { font-size: 21px; }
+  h3 { font-size: 18px; margin-bottom: 12px; }
 
-        #photos {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 2vh;
-            margin-top: 4vh;
-            width: 100%;
-            justify-content: center;
-            /* align-items: center; */
-        }
-        
-        #pic_urls {
-            margin: 2vh;
-            line-height: 1.5em;
-        }
+  /* ---------- selected row ---------- */
+  .section-head { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
+  .legend { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .swatch.fixed { border: 2px solid var(--green); background: var(--green-soft); }
+  .swatch.auto { border: 2px dashed #B7BEB4; }
+  .swatch.reserved { border: 2px solid var(--amber); background: var(--amber-soft); }
+  .target-hint { color: var(--green-dark); font-size: 14px; }
 
-        .photo {
-            border: 1px solid #eee;
-            border-radius: 5px;
-            overflow: hidden;
-            cursor: grab;
-            text-align: center;
-            width: 40vh;
-            height: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            margin: 0px;
-            padding: 0px;
-            flex-grow: 1;
-            background-color: #fff;
-            box-shadow: 6px 4px 6px rgba(0, 0, 0, 0.3); /* 0 4px 6px 0.1 Box shadow for images 4px 6px */
-        }
-        
-        .photo.over {
-          opacity: 0.5;
-        }
-        
-        .top {
-          height: auto;
-          width: auto;
-          display: flex;
-          /* align-items: center; */ /* Centers the image vertically */
-          /* justify-content: center; */ /* Centers the image horizontally */
-          /*object-fit: cover; */
-          /* position: relative; */
-          /* flex-wrap: wrap; */
-          margin: 0px;
-          padding: 0px;
-        }
-        
-        .bottom {
-          height: 10vh;
-          display: flex;
-          align-items: center; /* Centers the image vertically */
-          justify-content: center; /* Centers the image horizontally */
-          flex-wrap: wrap;
-          margin: 0px;
-          padding: 0px;
-        }
+  .slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+  .slot {
+    position: relative; aspect-ratio: 1 / 1;
+    border-radius: 12px; overflow: hidden;
+    background: #EEF0EB;
+    border: 2px dashed #B7BEB4;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .slot img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; pointer-events: none; }
+  .slot > :not(img) { z-index: 2; }
+  .slot.fixed { border: 3px solid var(--green); box-shadow: var(--shadow); }
+  .slot.auto img { filter: saturate(.85); }
+  .slot.has-photo { cursor: grab; }
+  .slot.over { transform: scale(1.03); border-color: var(--green-dark); box-shadow: 0 0 0 4px rgba(63,163,77,.25); }
+  .slot.target { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .slot.dragging { opacity: .4; }
+  body.is-dragging .slot:not(.dragging) { border-color: var(--green); }
+  .slot .num {
+    position: absolute; top: 7px; left: 7px;
+    min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.92); color: var(--ink);
+    font-weight: 600; font-size: 15px;
+  }
+  .slot.fixed .num { background: var(--green); color: #fff; }
+  .slot .state {
+    position: absolute; top: 7px; right: 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase;
+    padding: 4px 7px 3px; border-radius: 6px;
+    background: rgba(255,255,255,.88); color: var(--muted);
+  }
+  .slot.fixed .state { background: var(--green); color: #fff; display: flex; align-items: center; gap: 4px; }
+  .slot .state svg { width: 12px; height: 12px; }
+  .slot .cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 22px 8px 7px;
+    background: linear-gradient(transparent, rgba(0,0,0,.62));
+    color: #fff; font-size: 13px; line-height: 1.15;
+    pointer-events: none;
+  }
+  .slot .cap i { font-weight: 400; }
+  .slot .act {
+    position: absolute; bottom: 7px; right: 7px;
+    border: none; border-radius: 7px; padding: 5px 8px 4px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    opacity: 0; transition: opacity .12s;
+  }
+  .slot:hover .act, .slot:focus-within .act { opacity: 1; }
+  .slot .act.remove { background: #fff; color: var(--danger); top: 7px; bottom: auto; right: auto; left: 40px; padding: 3px 8px 2px; font-size: 15px; line-height: 1.2; }
+  .slot .act.pin { background: var(--green); color: #fff; }
+  .slot .empty-txt {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 12px; color: var(--muted); font-size: 14px; line-height: 1.2;
+  }
+  .slot .warn { position: absolute; bottom: 7px; left: 7px; background: #FFF3CD; color: #8A6100; border-radius: 6px; font-size: 11px; padding: 3px 6px 2px; font-weight: 600; }
 
-        .top img {
-            width: 100%;
-            height: 100%; /* auto; */
-            /* display: flex; */
-            object-fit: cover;
-            padding: 0px;
-            margin: 0px;
-        }
+  /* ---------- panels ---------- */
+  .panels {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .8fr) minmax(0, 1.45fr);
+    gap: 18px; margin-top: 26px;
+  }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .instructions ul { list-style: none; margin: 0; padding: 0; font-size: 15px; line-height: 1.35; }
+  .instructions li { position: relative; padding-left: 18px; margin-bottom: 9px; }
+  .instructions li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .instr-body { position: relative; }
+  .instr-body.collapsed {
+    max-height: 17.5em; overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 75%, transparent);
+            mask-image: linear-gradient(#000 75%, transparent);
+  }
+  .instr-toggle {
+    margin-top: 6px; padding: 4px 0; border: none; background: none;
+    color: var(--green-dark); font-weight: 500; font-size: 15px; cursor: pointer;
+  }
+  .instr-toggle:hover { text-decoration: underline; }
+  .instructions li.new::before { background: var(--green-dark); }
 
-        .photo p {
-            padding: 5px;
-            margin: 0;
-            background: #f9f9f9;
-            font-weight: 400;
-        }
+  .form-group { margin-bottom: 15px; }
+  label { display: block; font-weight: 500; font-size: 15px; margin-bottom: 5px; }
+  input[type=text], select {
+    width: 100%; padding: 9px 11px 8px;
+    border: 1px solid #CDD3CA; border-radius: 8px; background: #fff; color: var(--ink);
+    font-weight: 400; outline: none; transition: border-color .12s, box-shadow .12s;
+  }
+  input[type=text]:focus, select:focus, .chips:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(63,163,77,.18); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 9px 14px 8px; border-radius: 8px; border: 1px solid transparent;
+    font-weight: 500; cursor: pointer; transition: background .12s, color .12s, border-color .12s;
+  }
+  .btn.primary { background: var(--green); color: #fff; width: 100%; font-size: 17px; padding: 11px 14px 10px; }
+  .btn.primary:hover { background: var(--green-dark); }
+  .btn.ghost { background: #fff; color: var(--ink); border-color: #CDD3CA; }
+  .btn.ghost:hover { border-color: var(--green); color: var(--green-dark); }
+  .btn svg { width: 16px; height: 16px; }
+  .field-hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
-        .photo a {
-            color: #3FA34DDD;
-            text-decoration: none;
-            font-size: 1.75vh;
-        }
+  /* chips (regions) */
+  .chips {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 6px 7px; min-height: 42px;
+    border: 1px solid #CDD3CA; border-radius: 8px; background: #fff; position: relative;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--green-soft); color: var(--green-dark);
+    border-radius: 999px; padding: 4px 6px 3px 11px; font-size: 14px; font-weight: 500;
+  }
+  .chip button { border: none; background: transparent; color: var(--green-dark); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
+  .chip button:hover { color: var(--danger); }
+  .chips input { flex: 1; min-width: 90px; border: none !important; box-shadow: none !important; padding: 4px !important; }
+  .ac {
+    position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); z-index: 30;
+    background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
+    max-height: 260px; overflow: auto; display: none;
+  }
+  .ac.open { display: block; }
+  .ac div { padding: 8px 11px 7px; cursor: pointer; font-size: 14px; }
+  .ac div small { color: var(--muted); }
+  .ac div.active, .ac div:hover { background: var(--green-soft); }
 
-        .photo a:hover {
-            text-decoration: underline;
-        }
+  /* url box */
+  .urls-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .urls-head h3 { margin: 0; }
+  .url-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .url-actions .btn { padding: 6px 10px 5px; font-size: 14px; }
+  .url-box { border: 1px solid var(--line); border-radius: 8px; background: #FBFCFA; padding: 6px; }
+  .url-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 26px; align-items: center; gap: 6px; padding: 2px 0; }
+  .url-row .n {
+    width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 14px; background: #E6E9E3; color: var(--muted);
+  }
+  .url-row input {
+    font-family: var(--mono) !important; font-size: 13px !important; padding: 6px 8px !important;
+    border-color: transparent !important; background: transparent !important; color: #2B2F2C;
+  }
+  .url-row input:focus { border-color: var(--green) !important; background: #fff !important; }
+  .url-row.fixed .n { background: var(--green); color: #fff; }
+  .url-row.fixed input { color: var(--green-dark); font-weight: 600; }
+  .url-row.auto input { color: #2B2F2C; }
+  .url-row.empty input { color: var(--muted); }
+  .url-row.error input { border-color: var(--danger) !important; background: #FDF1EF !important; }
+  .url-row.loading input { background: repeating-linear-gradient(90deg, #F1F4EF 0 12px, #fff 12px 24px) !important; }
+  .url-row.over input { border-color: var(--green) !important; background: var(--green-soft) !important; }
+  .url-row .x { border: none; background: transparent; color: #A7AFA5; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; visibility: hidden; }
+  .url-row.fixed .x { visibility: visible; }
+  .url-row .x:hover { color: var(--danger); }
+  .url-msg { min-height: 18px; font-size: 13px; color: var(--danger); margin-top: 6px; }
+  .url-hint { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .url-hint code { font-family: var(--mono); font-size: 12px; background: #EEF0EB; padding: 1px 4px; border-radius: 4px; }
 
-        .dragging {
-            opacity: 0.75;
-        }
-        
-        .draggable:dragging {
-            opacity: 0.5;
-            border-color: red;
-        }
-        
-        ul {
-            list-style-type: disc; 
-            margin-left: 20px; 
-            padding-left: 0; 
-            text-align: left;
-        }
+  /* ---------- results ---------- */
+  .results-head { margin-top: 30px; }
+  #stats { font-weight: 500; font-size: 22px; }
+  #api, #inat { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  #api a, #inat a { word-break: break-all; }
 
-        li {
-            margin-bottom: 1.5vh; /* Add spacing between items */
-        }
-        
-        
-        
-    </style>
+  .gallery {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px; margin-top: 18px; min-height: 120px;
+    border-radius: 12px; transition: background .12s, outline-color .12s;
+    outline: 2px dashed transparent; outline-offset: 6px;
+  }
+  .gallery.drop-remove { outline-color: var(--danger); background: #FDF1EF; }
+  .gallery .msg { grid-column: 1 / -1; color: var(--muted); font-size: 17px; padding: 20px 0; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow); cursor: grab;
+    display: flex; flex-direction: column;
+    transition: transform .12s, box-shadow .12s, opacity .12s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30,42,33,.12); }
+  .card.dragging { opacity: .35; }
+  .card.over { outline: 3px solid var(--green); outline-offset: -3px; opacity: .7; }
+  .card.is-fixed { border-color: var(--green); box-shadow: 0 0 0 2px var(--green), var(--shadow); }
+  .card-img { position: relative; aspect-ratio: 4 / 3; background: #EEF0EB; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge {
+    position: absolute; top: 8px; left: 8px; display: none;
+    font-size: 12px; font-weight: 600; padding: 4px 8px 3px; border-radius: 6px;
+  }
+  .badge.fixed { display: block; background: var(--green); color: #fff; }
+  .badge.auto { display: block; background: rgba(255,255,255,.92); color: var(--muted); }
+  .card .pin {
+    position: absolute; top: 8px; right: 8px;
+    display: flex; align-items: center; gap: 5px;
+    border: none; border-radius: 7px; padding: 5px 9px 4px;
+    background: rgba(255,255,255,.95); color: var(--green-dark);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    opacity: 0; transition: opacity .12s;
+  }
+  .card .pin svg { width: 13px; height: 13px; }
+  .card:hover .pin, .card .pin:focus { opacity: 1; }
+  .card .pin:hover { background: var(--green); color: #fff; }
+  .card-body { padding: 10px 12px 11px; font-size: 14px; line-height: 1.3; }
+  .card-body .taxon { font-style: italic; font-weight: 500; font-size: 16px; }
+  .card-body .meta { color: var(--muted); margin: 2px 0 5px; }
+  .card-body .meta .bad { color: #8A6100; }
+  .card-body a { font-family: var(--mono); font-size: 12px; text-decoration: none; color: #2B2F2C; word-break: break-all; }
+  .card-body a:hover { text-decoration: underline; }
+  .card.is-fixed .card-body a { color: var(--green-dark); font-weight: 600; }
+
+  /* compact copy of the 8 slots in the sticky header, shown once the main row scrolls away */
+  .mini-slots {
+    display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 25;
+    justify-content: center; align-items: center; gap: 10px;
+    padding: 10px 3vw; background: #fff;
+    border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgba(30,42,33,.10);
+  }
+  body.show-mini .mini-slots { display: flex; }
+  .mini-slots .slot { width: clamp(60px, 7.5vw, 110px); height: auto; aspect-ratio: 1 / 1; border-radius: 10px; }
+  .mini-slots .slot.fixed { border-width: 3px; }
+  .mini-slots .slot .num { top: 5px; left: 5px; min-width: 22px; height: 22px; font-size: 13px; padding: 0 5px; }
+  .mini-slots .slot .empty-txt { display: none; }
+
+  /* loupe buttons */
+  .zoom {
+    border: none; cursor: zoom-in; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  .zoom svg { width: 18px; height: 18px; }
+  .zoom:hover { background: var(--green); color: #fff; }
+  .card .reserve {
+    position: absolute; left: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%;
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.25); opacity: .85;
+  }
+  .card .reserve svg { width: 17px; height: 17px; }
+  .card .reserve:hover { opacity: 1; color: var(--amber-dark); }
+  .card.is-reserved .reserve { background: var(--amber); color: #fff; opacity: 1; }
+  .card.is-reserved .reserve svg { fill: currentColor; }
+  .card.is-reserved:not(.is-fixed) { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber), var(--shadow); }
+  .card.is-reserved .card-body { background: var(--amber-soft); }
+  .card .zoom { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; opacity: .85; }
+  .card .zoom:hover { opacity: 1; }
+  .slot .zoom {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -60%);
+    width: 42px; height: 42px; border-radius: 50%; opacity: 0; transition: opacity .12s;
+  }
+  .slot:hover .zoom, .slot .zoom:focus { opacity: 1; }
+  .mini-slots .slot .zoom { display: none; }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; z-index: 100; background: rgba(14,18,15,.97); backdrop-filter: blur(6px); display: none; }
+  .lb.open { display: flex; flex-direction: column; }
+  .lb-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 20px 70px 0; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .lb.zoomed .lb-stage { align-items: flex-start; justify-content: flex-start; }
+  .lb.zoomed .lb-stage img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
+  .lb-bar {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 12px 24px 16px; color: #E8EDE9; font-size: 15px;
+  }
+  .lb-bar .t { font-style: italic; font-weight: 500; font-size: 18px; }
+  .lb-bar .m { color: #A9B4AB; }
+  .lb-bar a { color: #8FD49A; font-family: var(--mono); font-size: 13px; word-break: break-all; }
+  .lb-bar .pos { font-size: 12px; font-weight: 600; padding: 4px 8px 3px; border-radius: 6px; background: #3A443C; }
+  .lb-bar .pos.fixed { background: var(--green); color: #fff; }
+  .lb-bar .spacer { flex: 1; }
+  .lb-bar .btn { padding: 7px 12px 6px; }
+  .lb-bar .btn.pin { background: var(--green); color: #fff; }
+  .lb-bar .btn.pin:hover { background: var(--green-dark); }
+  .lb-bar .btn.res { background: transparent; color: #F3D27A; border-color: #6B5A2A; }
+  .lb-bar .btn.res.on { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .lb-bar .btn.res svg { width: 15px; height: 15px; }
+  .lb-bar .btn.res.on svg { fill: currentColor; }
+  .lb-bar .btn.unpin { background: transparent; color: #F2B8B0; border-color: #6B4A45; }
+  .lb-count { color: #A9B4AB; font-size: 13px; }
+  .lb-nav, .lb-close {
+    position: absolute; border: none; background: rgba(255,255,255,.12); color: #fff; cursor: pointer;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  }
+  .lb-nav { top: 45%; width: 48px; height: 48px; font-size: 30px; line-height: 1; }
+  .lb-nav:hover, .lb-close:hover { background: rgba(255,255,255,.25); }
+  .lb-prev { left: 12px; } .lb-next { right: 12px; }
+  .lb-close { top: 12px; right: 12px; width: 42px; height: 42px; font-size: 26px; z-index: 2; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 10px 16px 9px; border-radius: 8px;
+    font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 150;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1200px) {
+    .panels { grid-template-columns: 1fr 1fr; }
+    .panel.urls { grid-column: 1 / -1; }
+  }
+  @media (max-width: 900px) {
+    .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .panels { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+    .slot .act, .card .pin { opacity: 1; }
+  }
+</style>
 </head>
 <body>
-    
-    <div id="head">
-      <div class="left">
-        <h2>Sélecteur de photos iNat</h1>
-        <ul>
-          <li>Envoyez les photos en haut avec un clic</li>
-          <li>Déplacez une photo en la bougeant par dessus une autre</li>
-          <li>Les urls s'ajusteront au positionnement des 8 premières photos</li>
-          <li>Seul le Québec est considéré comme région et si la boîte demeure vide, aucune région ne sera sélectionnée</li>
-          <li>Séparez les noms d'observateurs par une virgule</li>
-          <li>Si aucun observateur n'est indiqué, tous les observateurs seront considérés</li>
-          <li>Seules les photos avec une licence CC0, CC BY ou CC BY-NC sont présentées</li>
-          <li>Seules les 400 premières observations sont considérées (mais toutes les photos de ces observations)</li>
-          <li>Une fois les photos sélectionnées, copiez-collez les 8 urls dans les comptes-rendus</li>
-        </ul>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>
+    <span>Sélecteur de photos <b>iNat</b></span>
+  </div>
+  <div class="brand-sub">Choisir et ordonner 8 photos iNaturalist pour les comptes-rendus</div>
+  <div class="mini-slots" id="mini-slots" title="Glissez une photo ici pour la fixer"></div>
+</header>
+
+<main>
+
+  <section>
+    <div class="section-head">
+      <h2>Photos sélectionnées</h2>
+      <div class="legend">
+        <span><i class="swatch fixed"></i>fixée (ne change plus)</span>
+        <span><i class="swatch auto"></i>automatique (suit la galerie)</span>
+        <span><i class="swatch reserved"></i>réservée (gardée entre les recherches)</span>
       </div>
-      <div class="middle">
-        <form id="search-form">
-            <div class="form-group">
-                <label for="region">Région (e.g. Québec)</label>
-                <input type="text" id="region" name="region" value="Québec">
-            </div>      
-            <div class="form-group">
-                <label for="observer">Utilisateur iNat (e.g. frousseu)</label>
-                <input type="text" id="observer" name="observer">
-            </div>
-            <div class="form-group">
-                <label for="species">Espèce (e.g. Trillium erectum)</label>
-                <input type="text" id="species" name="species" required>
-            </div>  
-            <div class="form-group">
-                <label for="quality">Qualité</label>
-                <!-- <input type="text" id="quality" name="quality" list="quality-options"> -->
-                <select id="quality" name="quality">
-                  <option value="any">Any</option>
-                  <option value="research">Research Grade</option>
-                </select>
-            </div>              
-            <button id="button" type="submit">Rechercher</button>
-        </form>
-      </div>
-      <!-- <button id="myButton">Change layout</button> -->
-      <div class="right">
-        <div id="pic_urls"></div>
-      </div>
+      <span class="target-hint" id="target-hint"></span>
     </div>
-    <div id="stats" style="font-weight: 500; font-size: 3.5vh; margin: 1vh;"></div>
-    <div id="api" style="font-size: 2vh; margin-top: 1vh;"></div>
-    <div id="inat" style="font-size: 2vh; margin-top: 1vh;"></div>
-    <div id="photos"></div>
+    <div id="slots" class="slots"></div>
+  </section>
 
-    <script>
-    
-    
-        function update_urls(){
-          let photos = document.querySelectorAll('.photo');
-          const captions = document.querySelectorAll('.photo a');
-          const urls = Array.from(captions).map(caption => caption.textContent.trim());
-          const pic_urls = document.getElementById('pic_urls');
-          pic_urls.innerHTML = urls.slice(0, 8).join('<br>');
+  <section class="panels">
+    <div class="panel instructions">
+      <h3>Mode d'emploi</h3>
+      <div class="instr-body collapsed" id="instr-body">
+      <ul>
+        <li>Dans la galerie du bas, envoyez une photo au début de la galerie avec un clic</li>
+        <li>Dans la galerie du bas, déplacez une photo en la bougeant par dessus une autre</li>
+        <li>Les urls s'ajusteront au positionnement des 8 premières photos de la galerie (sauf pour les photos fixées)</li>
+        <li class="new">Pour fixer une photo, cliquez sur « Fixer » (en haut à droite de la photo, au survol) : elle monte dans la première case libre du haut, ou dans la case du haut préalablement sélectionnée d'un clic</li>
+        <li class="new">Glissez ensuite les photos d'une case à l'autre dans la rangée du haut pour changer leur ordre. Vous pouvez aussi glisser une photo de la galerie directement dans une case du haut</li>
+        <li class="new">Cliquez sur la loupe d'une photo pour l'agrandir en plein écran (clic sur l'image pour zoomer, flèches ← → pour défiler, F pour fixer ou retirer, R pour réserver, Échap pour fermer)</li>
+        <li class="new">Cliquez sur le signet (en bas à gauche d'une photo) pour la réserver : les photos réservées (en jaune) sont gardées au début de la galerie d'une recherche à l'autre, jusqu'à ce que vous cliquiez de nouveau sur le signet ou sur « Vider les réservées ». Une photo fixée est automatiquement réservée et le reste si elle est retirée des 8</li>
+        <li class="new">Les photos fixées et leurs urls (en vert) restent en place même si vous changez les paramètres de recherche. Retirez-les avec × ou en les glissant vers la galerie</li>
+        <li class="new">Vous pouvez aussi coller une url (ex. 2-https://www.inaturalist.org/observations/123456) dans la boîte des urls pour fixer la photo à cette position; le chiffre avant le tiret est le numéro de la photo dans l'observation</li>
+        <li>Le Québec est la région par défaut; ajoutez d'autres régions au besoin. Si la boîte demeure vide, aucune région ne sera sélectionnée</li>
+        <li>Séparez les noms d'observateurs par une virgule</li>
+        <li>Si aucun observateur n'est indiqué, tous les observateurs seront considérés</li>
+        <li>Seules les photos avec une licence CC0, CC BY ou CC BY-NC sont présentées</li>
+        <li>Seules les 400 premières observations sont considérées (mais toutes les photos de ces observations)</li>
+        <li>Une fois les photos sélectionnées, copiez-collez les 8 urls dans les comptes-rendus</li>
+      </ul>
+      </div>
+      <button type="button" class="instr-toggle" id="instr-toggle" aria-expanded="false">Afficher tout le mode d'emploi ▾</button>
+    </div>
+
+    <div class="panel search">
+      <h3>Recherche</h3>
+      <form id="search-form" autocomplete="off">
+        <div class="form-group">
+          <label for="region-input">Région(s) (e.g. Québec)</label>
+          <div class="chips" id="region-chips">
+            <input type="text" id="region-input" placeholder="Ajouter une région…">
+            <div class="ac" id="region-ac"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="observer">Utilisateur(s) iNat (e.g. frousseu)</label>
+          <input type="text" id="observer" name="observer" placeholder="frousseu, autre_utilisateur">
+        </div>
+        <div class="form-group">
+          <label for="species">Espèce (e.g. Trillium erectum)</label>
+          <input type="text" id="species" name="species" required>
+        </div>
+        <div class="form-group">
+          <label for="quality">Qualité</label>
+          <select id="quality" name="quality">
+            <option value="any">Any</option>
+            <option value="research">Research Grade</option>
+          </select>
+        </div>
+        <button id="button" class="btn primary" type="submit">Rechercher</button>
+      </form>
+    </div>
+
+    <div class="panel urls">
+      <div class="urls-head">
+        <h3>URLs des 8 photos</h3>
+        <div class="url-actions">
+          <button class="btn ghost" id="copy-urls" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            Copier
+          </button>
+          <button class="btn ghost" id="clear-fixed" type="button">Retirer les fixées</button>
+          <button class="btn ghost" id="clear-reserved" type="button">Vider les réservées</button>
+        </div>
+      </div>
+      <div class="url-box" id="url-list"></div>
+      <div class="url-msg" id="url-msg"></div>
+      <div class="url-hint">Collez ou tapez une url puis <b>Entrée</b> pour fixer une photo. Format&nbsp;: <code>numéro-url</code>, ex. <code>2-https://www.inaturalist.org/observations/123456</code> (sans numéro = photo 1). Coller plusieurs lignes remplit les cases suivantes. Videz une ligne pour libérer la case.</div>
+    </div>
+  </section>
+
+  <section class="results-head">
+    <div id="stats"></div>
+    <div id="api"></div>
+    <div id="inat"></div>
+  </section>
+  <div id="photos" class="gallery"></div>
+
+</main>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo agrandie">
+  <button class="lb-close" id="lb-close" type="button" title="Fermer (Échap)">×</button>
+  <button class="lb-nav lb-prev" id="lb-prev" type="button" title="Précédente (←)">‹</button>
+  <button class="lb-nav lb-next" id="lb-next" type="button" title="Suivante (→)">›</button>
+  <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <div class="lb-bar" id="lb-bar"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 8;
+  const LICENSES = ['cc0', 'cc-by', 'cc-by-nc'];
+  const DEFAULT_PLACE = { id: 13336, name: 'Québec' };
+  const API = 'https://api.inaturalist.org/v1';
+  const STORE_KEY = 'inat-photo-selector-fixed-v1';
+  const RESERVE_KEY = 'inat-photo-selector-reserved-v1';
+  const ZOOM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/><path d="M11 8v6M8 11h6"/></svg>';
+  const BOOKMARK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+  const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2H6z"/></svg>';
+
+  // ---------- state ----------
+  let fixed = loadFixed();            // Array(N) of photo|null — user-pinned slots
+  let gallery = [];                   // photo objects in current gallery order
+  let currentSlots = [];              // computed view of the 8 slots
+  let targetSlot = null;              // slot chosen by click, for the "Fixer" buttons
+  let drag = null;                    // {type:'gallery'|'slot', key, slot}
+  let searchToken = 0;
+  let places = [{ ...DEFAULT_PLACE }];
+  const reserved = loadReserved();    // key -> photo, kept between searches
+  const cardByKey = new Map();
+  const photoCache = new Map();       // key -> photo (gallery + fetched)
+
+  // ---------- dom ----------
+  const $ = id => document.getElementById(id);
+  const slotsEl = $('slots'), miniEl = $('mini-slots'), urlList = $('url-list'), photosEl = $('photos');
+  const urlMsg = $('url-msg');
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---------- photos ----------
+  function makePhoto(obs, i) {
+    const p = obs.photos[i];
+    const op = (obs.observation_photos || [])[i];
+    const license = ((p && p.license_code) || (op && op.photo && op.photo.license_code) || '').toLowerCase();
+    return {
+      key: obs.id + '-' + (i + 1),
+      obsId: obs.id,
+      idx: i + 1,
+      uri: obs.uri || ('https://www.inaturalist.org/observations/' + obs.id),
+      img: p.url.replace('square', 'medium'),
+      taxon: (obs.taxon && obs.taxon.name) || obs.species_guess || 'Espèce inconnue',
+      login: (obs.user && obs.user.login) || '',
+      quality: obs.quality_grade || '',
+      license: license || 'aucune licence'
+    };
+  }
+  const urlOf = p => p.idx + '-' + p.uri;
+  const licenseOk = p => LICENSES.includes(p.license);
+
+  function loadFixed() {
+    try {
+      const a = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (Array.isArray(a) && a.length === N) return a.map(p => (p && p.key && p.img) ? p : null);
+    } catch (e) {}
+    return Array(N).fill(null);
+  }
+  function loadReserved() {
+    const m = new Map();
+    try {
+      const a = JSON.parse(localStorage.getItem(RESERVE_KEY));
+      if (Array.isArray(a)) a.forEach(p => { if (p && p.key && p.img) m.set(p.key, p); });
+    } catch (e) {}
+    return m;
+  }
+  function saveReserved() {
+    try { localStorage.setItem(RESERVE_KEY, JSON.stringify([...reserved.values()])); } catch (e) {}
+  }
+  const isFixedKey = key => fixed.some(f => f && f.key === key);
+  function toggleReserve(p) {
+    if (reserved.has(p.key)) {
+      if (isFixedKey(p.key)) { toast('Photo fixée : retirez-la d\'abord des 8 pour la libérer'); return; }
+      reserved.delete(p.key);
+    } else reserved.set(p.key, p);
+    render();
+  }
+  function saveFixed() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(fixed)); } catch (e) {}
+  }
+
+  // ---------- slot logic ----------
+  function computeSlots() {
+    const fixedKeys = new Set(fixed.filter(Boolean).map(p => p.key));
+    const pool = gallery.filter(p => !fixedKeys.has(p.key));
+    let j = 0;
+    return fixed.map(p => p ? { photo: p, fixed: true }
+                            : { photo: pool[j] ? pool[j++] : null, fixed: false });
+  }
+
+  // Put photo at slot i. If it is already fixed elsewhere: swap (drag) or move (paste).
+  function fixAt(photo, i, mode = 'swap') {
+    const j = fixed.findIndex(p => p && p.key === photo.key);
+    if (j === i) return;
+    if (j >= 0) {
+      fixed[j] = mode === 'swap' ? fixed[i] : null;
+    }
+    fixed[i] = photo;
+    photoCache.set(photo.key, photo);
+    reserved.set(photo.key, photo);     // a fixed photo is always reserved
+  }
+
+  function pinToTarget(photo) {
+    let i = targetSlot;
+    if (i == null) i = fixed.findIndex(p => !p);
+    if (i < 0) { toast('Les 8 cases sont fixées : cliquez sur une case pour la remplacer, ou retirez une photo.'); return; }
+    fixAt(photo, i, 'move');
+    targetSlot = null;
+    render();
+    toast('Photo fixée en position ' + (i + 1));
+  }
+
+  // ---------- render ----------
+  function render() {
+    currentSlots = computeSlots();
+    renderSlots();
+    renderUrls();
+    renderGalleryBadges();
+    saveFixed();
+    saveReserved();
+    $('clear-reserved').textContent = `Vider les réservées (${reserved.size})`;
+    if (!searchToken) $('stats').textContent = reserved.size ? `${reserved.size} photos réservées` : '';
+    if (lb.open) renderLb();
+    $('target-hint').textContent = targetSlot != null
+      ? `Case ${targetSlot + 1} sélectionnée : cliquez « Fixer » sur une photo de la galerie`
+      : '';
+  }
+
+  function renderSlots() {
+    slotsEl.innerHTML = '';
+    miniEl.innerHTML = '';
+    currentSlots.forEach((s, i) => {
+      slotsEl.appendChild(buildSlot(s, i, false));
+      miniEl.appendChild(buildSlot(s, i, true));
+    });
+  }
+
+  function buildSlot(s, i, mini) {
+      const d = el('div', 'slot');
+      d.dataset.slot = i;
+      if (s.photo) d.classList.add('has-photo', s.fixed ? 'fixed' : 'auto');
+      else d.classList.add('empty');
+      if (targetSlot === i) d.classList.add('target');
+
+      if (s.photo) {
+        const img = el('img');
+        img.src = s.photo.img; img.alt = s.photo.taxon; img.draggable = false;
+        d.appendChild(img);
+        d.draggable = true;
+        d.title = urlOf(s.photo);
+      }
+      if (s.photo && !mini) {
+        const cap = el('div', 'cap');
+        const it = el('i', null, s.photo.taxon);
+        cap.append(it, document.createElement('br'), document.createTextNode(s.photo.login));
+        d.appendChild(cap);
+
+        const st = el('div', 'state');
+        if (s.fixed) st.innerHTML = PIN_SVG + 'Fixée';
+        else st.textContent = 'Auto';
+        d.appendChild(st);
+
+        if (s.fixed) {
+          const rm = el('button', 'act remove', '×');
+          rm.type = 'button'; rm.title = 'Retirer cette photo';
+          rm.addEventListener('click', e => { e.stopPropagation(); fixed[i] = null; render(); });
+          d.appendChild(rm);
+          if (!licenseOk(s.photo)) { const w = el('div', 'warn', '⚠ ' + s.photo.license); w.title = 'Licence hors CC0 / CC BY / CC BY-NC'; d.appendChild(w); }
+        } else {
+          const pin = el('button', 'act pin', 'Fixer ici');
+          pin.type = 'button'; pin.title = 'Fixer cette photo à cette position';
+          pin.addEventListener('click', e => { e.stopPropagation(); fixAt(s.photo, i); render(); });
+          d.appendChild(pin);
         }
-            
-        // https://web.dev/articles/drag-and-drop    
-            
-        //function handleDragStart(e) {
-        //  this.style.opacity = '0.4';
-        //}
-      
-        //function handleDragEnd(e) {
-        //  this.style.opacity = '1';
-      
-        //  items.forEach(function (item) {
-        //    item.classList.remove('over');
-        //  });
-        //}
-      
-        //function handleDragOver(e) {
-        //  e.preventDefault();
-        //  return false;
-        //}
-      
-        //function handleDragEnter(e) {
-        //  this.classList.add('over');
-        //}
-      
-        //function handleDragLeave(e) {
-        //  this.classList.remove('over');
-        //}
-            
-    
-        document.getElementById('button').addEventListener('click', async function(event) {
-            event.preventDefault();
+      } else if (!s.photo) {
+        d.appendChild(el('div', 'empty-txt', 'Glissez une photo ici'));
+      }
+      if (s.photo && !mini) {
+        const z = zoomButton(() => openLightbox('slots', i));
+        d.appendChild(z);
+      }
+      d.prepend(el('div', 'num', String(i + 1)));
 
-            document.getElementById("stats").innerHTML = "Patientez qq instants...";
-            document.getElementById("api").innerHTML = "";
-            document.getElementById("inat").innerHTML = "";
+      d.addEventListener('click', () => { targetSlot = (targetSlot === i) ? null : i; render(); });
 
-            const species = document.getElementById('species').value.trim();
-            const region = document.getElementById('region').value.trim();
-            const observer = document.getElementById('observer').value.trim();
-            const quality = document.getElementById('quality').value.trim();
-            const photosContainer = document.getElementById('photos');
+      d.addEventListener('dragstart', e => {
+        if (!s.photo) { e.preventDefault(); return; }
+        drag = { type: 'slot', slot: i, key: s.photo.key };
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', urlOf(s.photo));
+        document.body.classList.add('is-dragging');
+        setTimeout(() => d.classList.add('dragging'), 0);
+      });
+      d.addEventListener('dragend', endDrag);
+      d.addEventListener('dragover', e => { if (drag) { e.preventDefault(); d.classList.add('over'); } });
+      d.addEventListener('dragleave', () => d.classList.remove('over'));
+      d.addEventListener('drop', e => {
+        e.preventDefault(); e.stopPropagation();
+        d.classList.remove('over');
+        dropOnSlot(i);
+      });
+      return d;
+  }
 
-            // Clear previous results
-            photosContainer.innerHTML = '';
+  function dropOnSlot(i) {
+    if (!drag) return;
+    if (drag.type === 'gallery') {
+      const p = photoCache.get(drag.key);
+      if (p) fixAt(p, i, 'swap');
+    } else if (drag.type === 'slot') {
+      const j = drag.slot;
+      const src = currentSlots[j];
+      if (src && src.photo) {
+        if (src.fixed) { if (i !== j) { const t = fixed[i]; fixed[i] = fixed[j]; fixed[j] = t; } }
+        else fixAt(src.photo, i, 'swap');
+      }
+    }
+    endDrag();
+    render();
+  }
 
-            // Build query parameters
-            const params = new URLSearchParams();
-            if (species) {
-              params.append('q', species);
-            } else {
-              photosContainer.textContent = 'Il faut indiquer une espèce!';
-              return;
-            };
-            if (region) params.append('place_id', 13336);
-            //if (observer) params.append('user_id', encodeURIComponent(observer));
-            if (observer) params.append('user_id', observer.replaceAll(" ", ""));
-            if (quality) params.append('quality_grade', quality);
+  function endDrag() {
+    drag = null;
+    document.body.classList.remove('is-dragging');
+    photosEl.classList.remove('drop-remove');
+    document.querySelectorAll('.dragging, .over').forEach(n => n.classList.remove('dragging', 'over'));
+  }
 
-            try {
-                // Fetch observations from the iNaturalist API
-                const url = `https://api.inaturalist.org/v1/observations?${params}&page=1&per_page=200`;
-                const response1 = await fetch(`https://api.inaturalist.org/v1/observations?${params}&page=1&per_page=200`);
-                const response2 = await fetch(`https://api.inaturalist.org/v1/observations?${params}&page=2&per_page=200`);
-                //console.log('https://api.inaturalist.org/v1/observations?per_page=200');
-                const data1 = await response1.json();
-                const data2 = await response2.json();
-                let data = [];
-                if(data2.results.length == 0){
-                  data.push(data1.results);
-                } else {
-                  data.push(data1.results, data2.results);
-                };  
-                data = data.flat();
-                let draggedPhoto = null;
-                update_urls();
-                const stats = document.getElementById("stats");
-                stats.innerHTML = data.length + " observations incluses sur un total de " + data1.total_results;
-                const api = document.getElementById("api");
-                api.innerHTML = "API iNaturalist: " + url.toString().replace("&page=1", "");
-                if (data && data.length > 0) {
-                    data.forEach(observation => {
-                        if (observation.photos && observation.photos.length > 0) {
-                            if(!observation.taxon.name.toLowerCase().includes(species.toLowerCase())){
-                              return;
-                            };
-                            const spinat = observation.taxon.id + '-' + observation.taxon.name.replaceAll(" ", "-");
-                            const inaturl = `https://www.inaturalist.org/taxa/${spinat}/browse_photos?order_by=created_at&photo_license=cc-by-nc&place_id=13336`;
-                            const inat = document.getElementById("inat");
-                            inat.innerHTML = `Explorateur iNaturalist: ` + '<a target="_blank" href=' + inaturl + '>'+ inaturl + '</a>';
-                            observation.photos.forEach((photo, index) => {
-                                const licenses = ['cc0', 'cc-by', 'cc-by-nc']
-                                const license = observation.observation_photos[index]["photo"]["license_code"];
-                                if(!licenses.includes(license)){
-                                  return;
-                                };
-                              
-                                const photoDiv = document.createElement('div');
-                                photoDiv.className = 'photo';
-                                photoDiv.draggable = true;
+  // ---------- url box ----------
+  const urlRows = [];
+  function buildUrlRows() {
+    for (let i = 0; i < N; i++) {
+      const row = el('div', 'url-row empty');
+      const n = el('span', 'n', String(i + 1));
+      const input = el('input');
+      input.type = 'text'; input.spellcheck = false;
+      input.placeholder = 'Collez une url iNaturalist…';
+      input.setAttribute('aria-label', 'Url de la photo ' + (i + 1));
+      const x = el('button', 'x', '×');
+      x.type = 'button'; x.title = 'Libérer cette case';
+      row.append(n, input, x);
+      urlList.appendChild(row);
+      const r = { row, input, rendered: '' };
+      urlRows.push(r);
 
-                                const img = document.createElement('img');
-                                img.loading = 'lazy';
-                                img.src = photo.url.replace('square', 'medium');
-                                img.alt = observation.species_guess || 'Unknown species';
+      input.addEventListener('input', () => { row.classList.remove('error'); urlMsg.textContent = ''; });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); commitUrl(i, input.value, true); }
+        else if (e.key === 'Escape') { input.value = r.rendered; input.blur(); }
+      });
+      input.addEventListener('blur', () => {
+        if (input.value.trim() !== r.rendered) commitUrl(i, input.value, false);
+      });
+      input.addEventListener('paste', e => {
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        const matches = parseAll(text);
+        if (!matches.length) return;      // let it paste; validated on Enter/blur
+        e.preventDefault();
+        matches.slice(0, N - i).forEach((m, k) => commitParsed(i + k, m));
+        if (matches.length > N - i) toast(`${matches.length - (N - i)} url(s) ignorée(s) : plus de case disponible`);
+      });
+      x.addEventListener('click', () => { fixed[i] = null; render(); });
 
-                                const caption = document.createElement('p');
-                                const observationLink = document.createElement('a');
-                                observationLink.onclick = (event) => event.stopPropagation();
-                                observationLink.href = observation.uri;
-                                observationLink.target = '_blank';
-                                observationLink.textContent = (+index + 1) + '-' + observation.uri;
-                                caption.innerHTML = `${observation.taxon.name || 'Unknown species'}<br>${observation.user.login} - ${observation.quality_grade} - ${observation.observation_photos[index]["photo"]["license_code"]}<br>`;
-                                caption.appendChild(observationLink);
+      // drop a gallery photo or a slot directly on a url line
+      row.addEventListener('dragover', e => { if (drag) { e.preventDefault(); row.classList.add('over'); } });
+      row.addEventListener('dragleave', () => row.classList.remove('over'));
+      row.addEventListener('drop', e => { e.preventDefault(); row.classList.remove('over'); dropOnSlot(i); });
+    }
+  }
 
-                                const top = document.createElement('div');
-                                top.className = 'top';
-                                
-                                top.appendChild(img);
+  function renderUrls() {
+    currentSlots.forEach((s, i) => {
+      const r = urlRows[i];
+      const busy = r.row.classList.contains('loading');
+      r.row.className = 'url-row ' + (s.fixed ? 'fixed' : s.photo ? 'auto' : 'empty') + (busy ? ' loading' : '');
+      r.rendered = s.photo ? urlOf(s.photo) : '';
+      if (document.activeElement !== r.input) r.input.value = r.rendered;
+      r.input.title = s.photo ? `${s.photo.taxon} — ${s.photo.login} — ${s.photo.license}` : '';
+    });
+  }
 
-                                const bottom = document.createElement('div');
-                                bottom.className = 'bottom';
-                                
-                                bottom.appendChild(caption);
+  const URL_RE = /(?:(\d+)\s*[-–]\s*)?(?:https?:\/\/)?(?:[\w-]+\.)?inaturalist\.[a-z.]+\/observations\/(\d+)/gi;
+  function parseAll(text) {
+    return [...String(text).matchAll(URL_RE)].map(m => ({ idx: m[1] ? parseInt(m[1], 10) : 1, obsId: parseInt(m[2], 10) }));
+  }
 
-                                photoDiv.appendChild(top);
-                                photoDiv.appendChild(bottom);
-                                photosContainer.appendChild(photoDiv);
+  async function commitUrl(i, text, fromEnter) {
+    text = text.trim();
+    const r = urlRows[i];
+    if (!text) { fixed[i] = null; r.input.blur(); render(); return; }
+    if (text === r.rendered && !fromEnter) return;
+    const m = parseAll(text)[0];
+    if (!m) { r.row.classList.add('error'); urlMsg.textContent = `Ligne ${i + 1} : url non reconnue (attendu : 2-https://www.inaturalist.org/observations/123456)`; return; }
+    await commitParsed(i, m);
+    r.input.blur();
+  }
 
-                                photoDiv.addEventListener('click', () => {
-                                    photosContainer.prepend(photoDiv);
-                                    update_urls();
-                                });
-                                
-                                photoDiv.addEventListener('dragstart', (e) => {
-                                  draggedPhoto = photoDiv;
-                                  setTimeout(() => photoDiv.classList.add('dragging'), 0);
-                                });
-                            
-                                photoDiv.addEventListener('dragend', () => {
-                                  draggedPhoto.classList.remove('dragging');
-                                  draggedPhoto = null;
-                                });
-                            
-                                photoDiv.addEventListener('dragover', (e) => {
-                                  e.preventDefault();
-                                  //this.classList.add('over');
-                                });
-                                
-                                //photoDiv.addEventListener('dragover', handleDragOver);
-                                //photoDiv.addEventListener('dragenter', handleDragEnter);
-                                //photoDiv.addEventListener('dragleave', handleDragLeave);
-                            
-                                photoDiv.addEventListener('drop', (e) => {
-                                  e.preventDefault();
-                                  console.log(photoDiv);
-                                  if (draggedPhoto && draggedPhoto !== photoDiv) {
-                                    // Swap the contents of the dragged photo and the target photo
-                                    const draggedImg = draggedPhoto.querySelector('img');
-                                    const targetImg = photoDiv.querySelector('img');
+  async function commitParsed(i, m) {
+    const r = urlRows[i];
+    const key = m.obsId + '-' + m.idx;
+    let photo = photoCache.get(key);
+    if (!photo) {
+      r.row.classList.add('loading');
+      r.input.value = m.idx + '-https://www.inaturalist.org/observations/' + m.obsId;
+      try {
+        const res = await fetch(`${API}/observations/${m.obsId}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const obs = data.results && data.results[0];
+        if (!obs) throw new Error('observation introuvable');
+        if (!obs.photos || !obs.photos[m.idx - 1]) throw new Error(`l'observation n'a pas de photo n° ${m.idx} (${(obs.photos || []).length} photo(s))`);
+        photo = makePhoto(obs, m.idx - 1);
+        photoCache.set(photo.key, photo);
+      } catch (err) {
+        r.row.classList.remove('loading');
+        r.row.classList.add('error');
+        urlMsg.textContent = `Ligne ${i + 1} : ${err.message}`;
+        return;
+      }
+      r.row.classList.remove('loading');
+    }
+    r.row.classList.remove('error');
+    fixAt(photo, i, 'move');
+    render();
+    r.input.value = r.rendered;   // focused inputs are skipped by renderUrls
+    if (!licenseOk(photo)) toast(`Attention : licence ${photo.license} (hors CC0 / CC BY / CC BY-NC)`);
+  }
 
-                                    const tempSrc = draggedImg.src;
-                                    const tempAlt = draggedImg.alt;
-                            
-                                    draggedImg.src = targetImg.src;
-                                    draggedImg.alt = targetImg.alt;
-                            
-                                    targetImg.src = tempSrc;
-                                    targetImg.alt = tempAlt;
-                                    
-                                    const draggedCaption = draggedPhoto.querySelector('p').innerHTML;
-                                    const targetCaption = photoDiv.querySelector('p').innerHTML;
+  $('copy-urls').addEventListener('click', async () => {
+    const text = currentSlots.filter(s => s.photo).map(s => urlOf(s.photo)).join('\n');
+    if (!text) { toast('Aucune url à copier'); return; }
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    toast('Urls copiées');
+  });
+  $('clear-reserved').addEventListener('click', () => {
+    const n = [...reserved.keys()].filter(k => !isFixedKey(k)).length;
+    if (!n) { toast('Aucune photo réservée à vider (les photos fixées restent réservées)'); return; }
+    if (!confirm(`Ne plus garder les ${n} photo(s) réservée(s) ? Les photos fixées restent réservées.`)) return;
+    [...reserved.keys()].forEach(k => { if (!isFixedKey(k)) reserved.delete(k); });
+    render();
+  });
+  $('clear-fixed').addEventListener('click', () => {
+    if (!fixed.some(Boolean)) return;
+    if (!confirm('Retirer toutes les photos fixées ?')) return;
+    fixed = Array(N).fill(null); targetSlot = null; render();
+  });
 
-                                    draggedPhoto.querySelector('p').innerHTML = targetCaption;
-                                    photoDiv.querySelector('p').innerHTML = draggedCaption;
-                                    
-                                  }
-                                  update_urls();
-                                });
-                                
-                            });
-                        }
-                    });
-                  
-                } else {
-                    photosContainer.textContent = 'No results found.';
-                }
-            } catch (error) {
-                console.error('Error fetching data:', error);
-                photosContainer.textContent = 'An error occurred while fetching data.';
-            }
-            
-            //document.getElementById('myButton').addEventListener('click', function() {
-              
-            //  //document.getElementById('photos').style.justifyContent = 'center';
-            //  document.getElementById('photos').style.alignItems = 'center';
-              
-            //  let photos = document.querySelectorAll('.photo');
-            //  photos.forEach(function(photo) {
-            //    photo.style.height = '27vw';
-            //    photo.style.height = '27vw';
-            //  });
-              
-            //});
-            
+  // ---------- gallery ----------
+  function buildCard(p) {
+    const card = el('div', 'card');
+    card.draggable = true;
+    card.dataset.key = p.key;
+
+    const top = el('div', 'card-img');
+    const img = el('img');
+    img.loading = 'lazy'; img.src = p.img; img.alt = p.taxon; img.draggable = false;
+    const badge = el('span', 'badge');
+    const pin = el('button', 'pin');
+    pin.type = 'button'; pin.innerHTML = PIN_SVG + 'Fixer';
+    pin.title = 'Fixer dans la case sélectionnée (ou la première case libre)';
+    const z = zoomButton(() => openLightbox('gallery', gallery.indexOf(p)));
+    const rs = el('button', 'reserve');
+    rs.type = 'button'; rs.innerHTML = BOOKMARK_SVG; rs.draggable = false;
+    rs.addEventListener('click', e => { e.stopPropagation(); toggleReserve(p); });
+    top.append(img, badge, pin, rs, z);
+
+    const body = el('div', 'card-body');
+    body.appendChild(el('div', 'taxon', p.taxon));
+    const meta = el('div', 'meta');
+    meta.textContent = `${p.login} - ${p.quality} - `;
+    const lic = el('span', licenseOk(p) ? '' : 'bad', p.license);
+    meta.appendChild(lic);
+    const a = el('a', null, urlOf(p));
+    a.href = p.uri; a.target = '_blank'; a.rel = 'noopener';
+    body.append(meta, a);
+    card.append(top, body);
+
+    a.addEventListener('click', e => e.stopPropagation());
+    pin.addEventListener('click', e => { e.stopPropagation(); pinToTarget(p); });
+    card.addEventListener('click', () => {
+      const k = gallery.indexOf(p);
+      if (k > 0) { gallery.splice(k, 1); gallery.unshift(p); reorderGallery(); }
+      render();
+    });
+
+    card.addEventListener('dragstart', e => {
+      drag = { type: 'gallery', key: p.key };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', urlOf(p));
+      document.body.classList.add('is-dragging');
+      setTimeout(() => card.classList.add('dragging'), 0);
+    });
+    card.addEventListener('dragend', endDrag);
+    card.addEventListener('dragover', e => { if (drag) { e.preventDefault(); if (drag.type === 'gallery') card.classList.add('over'); } });
+    card.addEventListener('dragleave', () => card.classList.remove('over'));
+    card.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      card.classList.remove('over');
+      if (drag && drag.type === 'gallery' && drag.key !== p.key) {
+        const a1 = gallery.findIndex(x => x.key === drag.key), b1 = gallery.indexOf(p);
+        if (a1 >= 0 && b1 >= 0) { [gallery[a1], gallery[b1]] = [gallery[b1], gallery[a1]]; reorderGallery(); }
+      } else if (drag && drag.type === 'slot') {
+        unfixDraggedSlot();
+      }
+      endDrag(); render();
+    });
+    return card;
+  }
+
+  function unfixDraggedSlot() {
+    if (drag && drag.type === 'slot' && currentSlots[drag.slot] && currentSlots[drag.slot].fixed) {
+      fixed[drag.slot] = null;
+      toast('Photo retirée de la position ' + (drag.slot + 1));
+    }
+  }
+
+  // dropping a pinned photo anywhere on the gallery removes it from the selection
+  photosEl.addEventListener('dragover', e => {
+    if (drag && drag.type === 'slot') { e.preventDefault(); if (currentSlots[drag.slot].fixed) photosEl.classList.add('drop-remove'); }
+  });
+  photosEl.addEventListener('dragleave', e => { if (e.target === photosEl) photosEl.classList.remove('drop-remove'); });
+  photosEl.addEventListener('drop', e => { e.preventDefault(); unfixDraggedSlot(); endDrag(); render(); });
+
+  function setGallery(list) {
+    gallery = list;
+    cardByKey.clear();
+    photosEl.innerHTML = '';
+    gallery.forEach(p => { photoCache.set(p.key, p); const c = buildCard(p); cardByKey.set(p.key, c); photosEl.appendChild(c); });
+  }
+
+  function reorderGallery() {
+    const frag = document.createDocumentFragment();
+    gallery.forEach(p => frag.appendChild(cardByKey.get(p.key)));
+    photosEl.appendChild(frag);
+  }
+
+  function renderGalleryBadges() {
+    const pos = new Map();
+    currentSlots.forEach((s, i) => { if (s.photo) pos.set(s.photo.key, { i, fixed: s.fixed }); });
+    cardByKey.forEach((card, key) => {
+      const b = card.querySelector('.badge');
+      const info = pos.get(key);
+      card.classList.toggle('is-fixed', !!(info && info.fixed));
+      const isRes = reserved.has(key);
+      card.classList.toggle('is-reserved', isRes);
+      const rb = card.querySelector('.reserve');
+      rb.title = isRes ? (isFixedKey(key) ? 'Réservée (photo fixée)' : 'Réservée — cliquer pour ne plus la garder') : 'Réserver : garder cette photo entre les recherches';
+      if (!info) { b.className = 'badge'; b.textContent = ''; }
+      else { b.className = 'badge ' + (info.fixed ? 'fixed' : 'auto'); b.textContent = (info.fixed ? 'Fixée · ' : 'Auto · ') + (info.i + 1); }
+    });
+  }
+
+  function showGalleryMsg(text) {
+    photosEl.innerHTML = '';
+    photosEl.appendChild(el('div', 'msg', text));
+  }
+
+  // ---------- regions (chips + iNat place autocomplete) ----------
+  const chipsEl = $('region-chips'), regionInput = $('region-input'), acEl = $('region-ac');
+  let acItems = [], acActive = -1, acTimer = null, acToken = 0;
+
+  function renderChips() {
+    chipsEl.querySelectorAll('.chip').forEach(c => c.remove());
+    places.forEach((pl, k) => {
+      const c = el('span', 'chip', pl.name);
+      c.title = 'place_id ' + pl.id;
+      const b = el('button', null, '×'); b.type = 'button'; b.title = 'Retirer';
+      b.addEventListener('click', () => { places.splice(k, 1); renderChips(); });
+      c.appendChild(b);
+      chipsEl.insertBefore(c, regionInput);
+    });
+    regionInput.placeholder = places.length ? 'Ajouter…' : 'Aucune région (tout le monde)';
+  }
+  function addPlace(pl) {
+    if (!places.some(p => p.id === pl.id)) places.push(pl);
+    regionInput.value = ''; closeAc(); renderChips();
+  }
+  function closeAc() { acEl.classList.remove('open'); acItems = []; acActive = -1; }
+  function renderAc() {
+    acEl.innerHTML = '';
+    if (!acItems.length) { closeAc(); return; }
+    acItems.forEach((pl, k) => {
+      const d = el('div', k === acActive ? 'active' : '');
+      d.textContent = pl.name + ' ';
+      d.appendChild(el('small', null, '#' + pl.id));
+      d.addEventListener('mousedown', e => { e.preventDefault(); addPlace(pl); });
+      acEl.appendChild(d);
+    });
+    acEl.classList.add('open');
+  }
+  async function fetchPlaces(q) {
+    const tok = ++acToken;
+    try {
+      const res = await fetch(`${API}/places/autocomplete?q=${encodeURIComponent(q)}&per_page=10`);
+      const data = await res.json();
+      if (tok !== acToken) return;
+      acItems = (data.results || []).map(r => ({ id: r.id, name: r.display_name || r.name }));
+      acActive = acItems.length ? 0 : -1;
+      renderAc();
+    } catch (e) { closeAc(); }
+  }
+  regionInput.addEventListener('input', () => {
+    clearTimeout(acTimer);
+    const q = regionInput.value.trim();
+    if (q.length < 2) { closeAc(); return; }
+    acTimer = setTimeout(() => fetchPlaces(q), 250);
+  });
+  regionInput.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' && acItems.length) { e.preventDefault(); acActive = (acActive + 1) % acItems.length; renderAc(); }
+    else if (e.key === 'ArrowUp' && acItems.length) { e.preventDefault(); acActive = (acActive - 1 + acItems.length) % acItems.length; renderAc(); }
+    else if (e.key === 'Enter') {
+      if (regionInput.value.trim()) { e.preventDefault(); if (acItems[acActive]) addPlace(acItems[acActive]); }
+    }
+    else if (e.key === 'Escape') closeAc();
+    else if (e.key === 'Backspace' && !regionInput.value && places.length) { places.pop(); renderChips(); }
+  });
+  regionInput.addEventListener('blur', () => setTimeout(closeAc, 120));
+  chipsEl.addEventListener('click', e => { if (e.target === chipsEl) regionInput.focus(); });
+
+  // ---------- search ----------
+  $('search-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const tok = ++searchToken;
+
+    $('stats').textContent = 'Patientez qq instants...';
+    $('api').innerHTML = ''; $('inat').innerHTML = '';
+
+    const species = $('species').value.trim();
+    const users = $('observer').value.split(/[\s,;]+/).filter(Boolean);
+    const quality = $('quality').value;
+
+    if (!species) { $('stats').textContent = ''; showGalleryMsg('Il faut indiquer une espèce!'); return; }
+
+    const params = new URLSearchParams();
+    params.append('q', species);
+    if (places.length) params.append('place_id', places.map(p => p.id).join(','));
+    if (users.length) params.append('user_id', users.join(','));
+    if (quality && quality !== 'any') params.append('quality_grade', quality);
+    params.append('photos', 'true');
+    params.append('photo_license', LICENSES.join(','));
+
+    const url = `${API}/observations?${params}&per_page=200`;
+    try {
+      const data1 = await (await fetch(url + '&page=1')).json();
+      if (data1.error) throw new Error(data1.error);
+      let results = data1.results || [];
+      if ((data1.total_results || 0) > 200) {
+        const data2 = await (await fetch(url + '&page=2')).json();
+        results = results.concat(data2.results || []);
+      }
+      if (tok !== searchToken) return;   // a newer search started
+
+      const sp = species.toLowerCase();
+      const photos = [];
+      let taxon = null;
+      results.forEach(obs => {
+        if (!obs.photos || !obs.photos.length || !obs.taxon || !obs.taxon.name) return;
+        if (!obs.taxon.name.toLowerCase().includes(sp)) return;
+        if (!taxon) taxon = obs.taxon;
+        obs.photos.forEach((ph, i) => {
+          const p = makePhoto(obs, i);
+          if (licenseOk(p)) photos.push(p);
         });
-    </script>
+      });
+
+      $('stats').textContent = `${results.length} observations incluses sur un total de ${data1.total_results || 0} · ${photos.length} photos` + (reserved.size ? ` (+ ${reserved.size} réservées en tête de galerie)` : '');
+      $('api').innerHTML = 'API iNaturalist : ';
+      const apiA = el('a', null, url); apiA.href = url; apiA.target = '_blank'; apiA.rel = 'noopener';
+      $('api').appendChild(apiA);
+
+      if (taxon) {
+        const spinat = taxon.id + '-' + taxon.name.replaceAll(' ', '-');
+        let inaturl = `https://www.inaturalist.org/taxa/${spinat}/browse_photos?order_by=created_at&photo_license=cc-by-nc`;
+        if (places.length) inaturl += '&place_id=' + places.map(p => p.id).join(',');
+        $('inat').innerHTML = 'Explorateur iNaturalist : ';
+        const a = el('a', null, inaturl); a.href = inaturl; a.target = '_blank'; a.rel = 'noopener';
+        $('inat').appendChild(a);
+      }
+
+      // rebuild gallery: reserved photos first, then new results (fixed photos stay in the top row)
+      photos.forEach(p => photoCache.set(p.key, p));
+      setGallery([...reserved.values(), ...photos.filter(p => !reserved.has(p.key))]);
+      if (!gallery.length) showGalleryMsg('Aucun résultat.');
+      render();
+    } catch (err) {
+      if (tok !== searchToken) return;
+      console.error('Error fetching data:', err);
+      $('stats').textContent = '';
+      showGalleryMsg('Une erreur est survenue lors de la requête : ' + err.message);
+    }
+  });
+
+  // show the compact header copy of the slots when the main row is out of view
+  new IntersectionObserver(([en]) => {
+    document.body.classList.toggle('show-mini', !en.isIntersecting && en.boundingClientRect.top < 0);
+  }, { rootMargin: '-140px 0px 0px 0px' }).observe(slotsEl);
+
+  // ---------- lightbox (loupe) ----------
+  function zoomButton(onClick) {
+    const z = el('button', 'zoom');
+    z.type = 'button'; z.innerHTML = ZOOM_SVG; z.title = 'Agrandir la photo';
+    z.draggable = false;
+    z.addEventListener('click', e => { e.stopPropagation(); onClick(); });
+    return z;
+  }
+  const lbEl = $('lightbox'), lbImg = $('lb-img'), lbBar = $('lb-bar');
+  const lb = { open: false, source: 'gallery', i: 0 };
+  const lbList = () => lb.source === 'slots'
+    ? currentSlots.map(s => s.photo).filter(Boolean)
+    : gallery;
+  const largeUrl = u => u.replace(/\/medium\.(\w+)/, '/large.$1');
+
+  function openLightbox(source, i) {
+    lb.source = source;
+    // in the top row, index among slots that have a photo
+    lb.i = source === 'slots' ? currentSlots.slice(0, i).filter(s => s.photo).length : Math.max(0, i);
+    lb.open = true; lb.key = null;
+    lbEl.classList.add('open'); lbEl.classList.remove('zoomed');
+    document.body.style.overflow = 'hidden';
+    renderLb();
+  }
+  function closeLightbox() {
+    lb.open = false; lbEl.classList.remove('open', 'zoomed');
+    document.body.style.overflow = '';
+  }
+  function stepLb(d) {
+    const n = lbList().length; if (!n) return;
+    lb.i = (lb.i + d + n) % n; lbEl.classList.remove('zoomed'); renderLb();
+  }
+  function renderLb() {
+    const list = lbList();
+    if (!list.length) { closeLightbox(); return; }
+    lb.i = Math.min(lb.i, list.length - 1);
+    const p = list[lb.i];
+    if (lb.key !== p.key) {          // new photo: show medium at once, swap to large when loaded
+      lb.key = p.key;
+      lbImg.src = p.img; lbImg.alt = p.taxon;
+      const big = new Image();
+      big.onload = () => { if (lb.key === p.key) lbImg.src = big.src; };
+      big.src = largeUrl(p.img);
+    }
+    const slotIdx = currentSlots.findIndex(s => s.photo && s.photo.key === p.key);
+    const isFixed = slotIdx >= 0 && currentSlots[slotIdx].fixed;
+
+    lbBar.innerHTML = '';
+    const info = el('div');
+    info.append(el('div', 't', p.taxon), el('div', 'm', `${p.login} - ${p.quality} - ${p.license}`));
+    const a = el('a', null, urlOf(p)); a.href = p.uri; a.target = '_blank'; a.rel = 'noopener';
+    info.appendChild(a);
+    lbBar.appendChild(info);
+    if (slotIdx >= 0) lbBar.appendChild(el('span', 'pos' + (isFixed ? ' fixed' : ''), (isFixed ? 'Fixée · ' : 'Auto · ') + (slotIdx + 1)));
+    lbBar.appendChild(el('div', 'spacer'));
+    lbBar.appendChild(el('span', 'lb-count', `${lb.i + 1} / ${list.length}` + (lb.source === 'slots' ? ' (sélection)' : '')));
+    const isRes = reserved.has(p.key);
+    const rb = el('button', 'btn res' + (isRes ? ' on' : '')); rb.type = 'button';
+    rb.innerHTML = BOOKMARK_SVG + (isRes ? 'Réservée' : 'Réserver');
+    rb.addEventListener('click', () => toggleReserve(p));
+    lbBar.appendChild(rb);
+    if (isFixed) {
+      const b = el('button', 'btn unpin', 'Retirer de la sélection');
+      b.type = 'button';
+      b.addEventListener('click', () => { fixed[slotIdx] = null; render(); });
+      lbBar.appendChild(b);
+    } else {
+      const b = el('button', 'btn pin'); b.type = 'button';
+      b.innerHTML = PIN_SVG + (targetSlot != null ? `Fixer en position ${targetSlot + 1}` : 'Fixer');
+      b.addEventListener('click', () => pinToTarget(p));
+      lbBar.appendChild(b);
+    }
+    const nav = list.length > 1 ? '' : 'none';
+    $('lb-prev').style.display = nav; $('lb-next').style.display = nav;
+  }
+  lbImg.addEventListener('click', e => { e.stopPropagation(); lbEl.classList.toggle('zoomed'); });
+  $('lb-stage').addEventListener('click', e => { if (e.target.id === 'lb-stage') closeLightbox(); });
+  $('lb-close').addEventListener('click', closeLightbox);
+  $('lb-prev').addEventListener('click', () => stepLb(-1));
+  $('lb-next').addEventListener('click', () => stepLb(1));
+  document.addEventListener('keydown', e => {
+    if (!lb.open) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') stepLb(-1);
+    else if (e.key === 'ArrowRight') stepLb(1);
+    else if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) toggleReserve(lbList()[lb.i]);
+    else if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey) {
+      const p = lbList()[lb.i]; const k = currentSlots.findIndex(s => s.fixed && s.photo.key === p.key);
+      if (k >= 0) { fixed[k] = null; render(); } else pinToTarget(p);
+    }
+  });
+
+  // ---------- collapsible instructions (state remembered) ----------
+  const instrBody = $('instr-body'), instrBtn = $('instr-toggle');
+  function setInstr(open) {
+    instrBody.classList.toggle('collapsed', !open);
+    instrBtn.setAttribute('aria-expanded', open);
+    instrBtn.textContent = open ? "Réduire le mode d'emploi ▴" : "Afficher tout le mode d'emploi ▾";
+    try { localStorage.setItem('inat-photo-selector-help', open ? '1' : '0'); } catch (e) {}
+  }
+  instrBtn.addEventListener('click', () => setInstr(instrBody.classList.contains('collapsed')));
+  try { if (localStorage.getItem('inat-photo-selector-help') === '1') setInstr(true); } catch (e) {}
+
+  // ---------- init ----------
+  fixed.forEach(p => { if (p) { photoCache.set(p.key, p); reserved.set(p.key, p); } });
+  if (reserved.size) {
+    setGallery([...reserved.values()]);
+    $('stats').textContent = `${reserved.size} photos réservées`;
+  }
+  buildUrlRows();
+  renderChips();
+  render();
+})();
+</script>
 </body>
 </html>
