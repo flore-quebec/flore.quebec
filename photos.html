@@ -67,6 +67,46 @@
   .target-hint { color: var(--green-dark); font-size: 14px; }
 
   .slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+  .slot-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+  /* comment under each slot */
+  .note { position: relative; height: 26px; }
+  .note.none { visibility: hidden; }
+  .note-line {
+    display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px;
+    border: 1px solid var(--line); border-radius: 7px; background: #fff;
+    font-size: 13px; cursor: text; color: var(--muted);
+  }
+  .note-line svg { width: 14px; height: 14px; flex: none; }
+  .note-line .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 2px; }
+  .note.has .note-line { color: var(--ink); border-color: #BFD9C3; background: var(--green-soft); }
+  .note.has .note-line svg { color: var(--green-dark); }
+  .note-line:hover { border-color: var(--green); }
+  .note-pop, .note-edit {
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 12;
+    width: max(100%, 260px); background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(30,42,33,.18); font-size: 14px; line-height: 1.35;
+  }
+  .note-pop { display: none; padding: 9px 11px 8px; white-space: pre-wrap; pointer-events: none; }
+  .note.has:hover .note-pop { display: block; }
+  .note.editing .note-pop { display: none !important; }
+  .slot-cell:nth-child(n+5) .note-pop, .slot-cell:nth-child(n+5) .note-edit { left: auto; right: 0; }
+  .note-edit { padding: 8px; }
+  .note-edit textarea {
+    width: 100%; min-height: 70px; resize: vertical; border: 1px solid #CDD3CA; border-radius: 6px;
+    padding: 7px 8px; font-family: inherit; font-size: 14px; color: var(--ink); outline: none;
+  }
+  .note-edit textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(63,163,77,.18); }
+  .note-edit .row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .note-edit .row small { color: var(--muted); font-size: 12px; margin-right: auto; }
+  .note-edit .row .btn { padding: 5px 10px 4px; font-size: 13px; }
+  .note-edit .row .save { background: var(--green); color: #fff; }
+  .card-note {
+    margin-top: 6px; padding: 5px 8px 4px; border-radius: 6px; background: var(--green-soft);
+    font-size: 13px; color: var(--ink); display: none;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .card-note[hidden] { display: none; }
   .slot {
     position: relative; aspect-ratio: 1 / 1;
     border-radius: 12px; overflow: hidden;
@@ -195,7 +235,7 @@
   .url-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .url-actions .btn { padding: 6px 10px 5px; font-size: 14px; }
   .url-box { border: 1px solid var(--line); border-radius: 8px; background: #FBFCFA; padding: 6px; }
-  .url-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 26px; align-items: center; gap: 6px; padding: 2px 0; }
+  .url-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 24px 26px; align-items: center; gap: 6px; padding: 2px 0; }
   .url-row .n {
     width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
     font-weight: 600; font-size: 14px; background: #E6E9E3; color: var(--muted);
@@ -212,6 +252,13 @@
   .url-row.error input { border-color: var(--danger) !important; background: #FDF1EF !important; }
   .url-row.loading input { background: repeating-linear-gradient(90deg, #F1F4EF 0 12px, #fff 12px 24px) !important; }
   .url-row.over input { border-color: var(--green) !important; background: var(--green-soft) !important; }
+  .url-row .cm {
+    border: none; background: transparent; padding: 0; cursor: pointer; visibility: hidden;
+    color: var(--green-dark); display: flex; align-items: center; justify-content: center;
+  }
+  .url-row .cm svg { width: 17px; height: 17px; }
+  .url-row .cm.on { visibility: visible; }
+  .url-row .cm:hover { color: var(--ink); }
   .url-row .x { border: none; background: transparent; color: #A7AFA5; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; visibility: hidden; }
   .url-row.fixed .x { visibility: visible; }
   .url-row .x:hover { color: var(--danger); }
@@ -315,9 +362,15 @@
   .lb { position: fixed; inset: 0; z-index: 100; background: rgba(14,18,15,.97); backdrop-filter: blur(6px); display: none; }
   .lb.open { display: flex; flex-direction: column; }
   .lb-stage { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 20px 70px 0; }
-  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
-  .lb.zoomed .lb-stage { align-items: flex-start; justify-content: flex-start; }
-  .lb.zoomed .lb-stage img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
+  .lb-stage img { flex: none; object-fit: fill; cursor: zoom-in; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .lb.zoomed .lb-stage { position: relative; overflow: hidden; padding: 0; touch-action: none; }
+  .lb.zoomed .lb-stage img { position: absolute; cursor: zoom-out; border-radius: 0; box-shadow: none; max-width: none; }
+  .lb-loading {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 3;
+    background: rgba(0,0,0,.6); color: #fff; font-size: 13px; padding: 5px 12px 4px; border-radius: 999px;
+    display: none; pointer-events: none;
+  }
+  .lb.loading-orig .lb-loading { display: block; }
   .lb-bar {
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
     padding: 12px 24px 16px; color: #E8EDE9; font-size: 15px;
@@ -344,7 +397,8 @@
   .lb-nav { top: 45%; width: 48px; height: 48px; font-size: 30px; line-height: 1; }
   .lb-nav:hover, .lb-close:hover { background: rgba(255,255,255,.25); }
   .lb-prev { left: 12px; } .lb-next { right: 12px; }
-  .lb-close { top: 12px; right: 12px; width: 42px; height: 42px; font-size: 26px; z-index: 2; }
+  .lb-close { top: 12px; right: 12px; width: 42px; height: 42px; font-size: 26px; }
+  .lb-nav, .lb-close { z-index: 4; }
 
   #toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
@@ -401,8 +455,9 @@
         <li>Les urls s'ajusteront au positionnement des 8 premières photos de la galerie (sauf pour les photos fixées)</li>
         <li class="new">Pour fixer une photo, cliquez sur « Fixer » (en haut à droite de la photo, au survol) : elle monte dans la première case libre du haut, ou dans la case du haut préalablement sélectionnée d'un clic</li>
         <li class="new">Glissez ensuite les photos d'une case à l'autre dans la rangée du haut pour changer leur ordre. Vous pouvez aussi glisser une photo de la galerie directement dans une case du haut</li>
-        <li class="new">Cliquez sur la loupe d'une photo pour l'agrandir en plein écran (clic sur l'image pour zoomer, flèches ← → pour défiler, F pour fixer ou retirer, R pour réserver, Échap pour fermer)</li>
+        <li class="new">Cliquez sur la loupe d'une photo pour l'agrandir en plein écran (clic sur l'image pour zoomer sur l'original, puis déplacez le curseur pour l'explorer; flèches ← → pour défiler, F pour fixer ou retirer, R pour réserver, Échap pour fermer)</li>
         <li class="new">Cliquez sur le signet (en bas à gauche d'une photo) pour la réserver : les photos réservées (en jaune) sont gardées au début de la galerie d'une recherche à l'autre, jusqu'à ce que vous cliquiez de nouveau sur le signet ou sur « Vider les réservées ». Une photo fixée est automatiquement réservée et le reste si elle est retirée des 8</li>
+        <li class="new">Cliquez sur la petite boîte sous une photo du haut pour y ajouter un commentaire (Entrée pour enregistrer); survolez-la pour lire le commentaire au complet. Le commentaire reste associé à la photo (et à son url) même si l'ordre change ou si la photo est retirée des 8, et il est copié avec l'url, précédé de ## (ex. 2-https://www.inaturalist.org/observations/123456 ##L'inflorescence est ouverte.)</li>
         <li class="new">Les photos fixées et leurs urls (en vert) restent en place même si vous changez les paramètres de recherche. Retirez-les avec × ou en les glissant vers la galerie</li>
         <li class="new">Vous pouvez aussi coller une url (ex. 2-https://www.inaturalist.org/observations/123456) dans la boîte des urls pour fixer la photo à cette position; le chiffre avant le tiret est le numéro de la photo dans l'observation</li>
         <li>Le Québec est la région par défaut; ajoutez d'autres régions au besoin. Si la boîte demeure vide, aucune région ne sera sélectionnée</li>
@@ -459,7 +514,7 @@
       </div>
       <div class="url-box" id="url-list"></div>
       <div class="url-msg" id="url-msg"></div>
-      <div class="url-hint">Collez ou tapez une url puis <b>Entrée</b> pour fixer une photo. Format&nbsp;: <code>numéro-url</code>, ex. <code>2-https://www.inaturalist.org/observations/123456</code> (sans numéro = photo 1). Coller plusieurs lignes remplit les cases suivantes. Videz une ligne pour libérer la case.</div>
+      <div class="url-hint">Collez ou tapez une url puis <b>Entrée</b> pour fixer une photo. Format&nbsp;: <code>numéro-url</code>, ex. <code>2-https://www.inaturalist.org/observations/123456</code> (sans numéro = photo 1). Coller plusieurs lignes remplit les cases suivantes. Un commentaire peut suivre l'url après <code>##</code>. Videz une ligne pour libérer la case.</div>
     </div>
   </section>
 
@@ -477,6 +532,7 @@
   <button class="lb-nav lb-prev" id="lb-prev" type="button" title="Précédente (←)">‹</button>
   <button class="lb-nav lb-next" id="lb-next" type="button" title="Suivante (→)">›</button>
   <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+  <div class="lb-loading">Chargement de l'original…</div>
   <div class="lb-bar" id="lb-bar"></div>
 </div>
 
@@ -492,8 +548,10 @@
   const API = 'https://api.inaturalist.org/v1';
   const STORE_KEY = 'inat-photo-selector-fixed-v1';
   const RESERVE_KEY = 'inat-photo-selector-reserved-v1';
+  const COMMENT_KEY = 'inat-photo-selector-comments-v1';
   const ZOOM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/><path d="M11 8v6M8 11h6"/></svg>';
   const BOOKMARK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+  const NOTE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
   const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2H6z"/></svg>';
 
   // ---------- state ----------
@@ -505,6 +563,22 @@
   let searchToken = 0;
   let places = [{ ...DEFAULT_PLACE }];
   const reserved = loadReserved();    // key -> photo, kept between searches
+  const comments = loadComments();    // photo key -> comment (follows the photo/url, not the slot)
+  let editing = null;                 // { key, draft } while a comment is being edited
+  function loadComments() {
+    try { const o = JSON.parse(localStorage.getItem(COMMENT_KEY)); if (o && typeof o === 'object') return new Map(Object.entries(o)); } catch (e) {}
+    return new Map();
+  }
+  function saveComments() {
+    try { localStorage.setItem(COMMENT_KEY, JSON.stringify(Object.fromEntries(comments))); } catch (e) {}
+  }
+  const cleanComment = t => String(t || '').replace(/\s*\n+\s*/g, ' ').trim();
+  function setComment(photo, text) {
+    text = cleanComment(text);
+    if (text) { comments.set(photo.key, text); reserved.set(photo.key, photo); }   // commented photos are kept
+    else comments.delete(photo.key);
+  }
+  const withComment = p => urlOf(p) + (comments.get(p.key) ? ' ##' + comments.get(p.key) : '');
   const cardByKey = new Map();
   const photoCache = new Map();       // key -> photo (gallery + fetched)
 
@@ -616,6 +690,7 @@
     renderGalleryBadges();
     saveFixed();
     saveReserved();
+    saveComments();
     $('clear-reserved').textContent = `Vider les réservées (${reserved.size})`;
     if (!searchToken) $('stats').textContent = reserved.size ? `${reserved.size} photos réservées` : '';
     if (lb.open) renderLb();
@@ -627,10 +702,72 @@
   function renderSlots() {
     slotsEl.innerHTML = '';
     miniEl.innerHTML = '';
+    let editorToFocus = null;
     currentSlots.forEach((s, i) => {
-      slotsEl.appendChild(buildSlot(s, i, false));
+      const cell = el('div', 'slot-cell');
+      cell.appendChild(buildSlot(s, i, false));
+      const note = buildNote(s, i);
+      cell.appendChild(note);
+      if (note.querySelector('textarea')) editorToFocus = note.querySelector('textarea');
+      slotsEl.appendChild(cell);
       miniEl.appendChild(buildSlot(s, i, true));
     });
+    if (editing && !editorToFocus) editing = null;     // photo left the row
+    if (editorToFocus) { editorToFocus.focus(); const n = editorToFocus.value.length; editorToFocus.setSelectionRange(n, n); }
+  }
+
+  function buildNote(s, i) {
+    const note = el('div', 'note');
+    if (!s.photo) { note.classList.add('none'); note.appendChild(el('div', 'note-line')); return note; }
+    const p = s.photo, c = comments.get(p.key) || '';
+    if (c) note.classList.add('has');
+    const line = el('div', 'note-line');
+    line.innerHTML = NOTE_SVG;
+    line.appendChild(el('span', 'txt', c || 'Commentaire…'));
+    line.title = c ? '' : 'Ajouter un commentaire';
+    note.appendChild(line);
+    if (c) note.appendChild(el('div', 'note-pop', c));
+    line.addEventListener('click', () => openNote(p));
+
+    if (editing && editing.key === p.key) {
+      note.classList.add('editing');
+      const box = el('div', 'note-edit');
+      const ta = el('textarea');
+      ta.value = editing.draft; ta.placeholder = 'Ex. L\'inflorescence est ouverte.';
+      ta.addEventListener('input', () => { editing.draft = ta.value; });
+      ta.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveNote(p); }
+        else if (e.key === 'Escape') { editing = null; render(); }
+      });
+      ta.addEventListener('blur', () => setTimeout(() => {
+        if (editing && editing.key === p.key && !box.contains(document.activeElement)) saveNote(p);
+      }, 150));
+      const row = el('div', 'row');
+      row.appendChild(el('small', null, 'Entrée = enregistrer · Échap = annuler'));
+      if (c) {
+        const del = el('button', 'btn ghost', 'Effacer'); del.type = 'button';
+        del.addEventListener('mousedown', e => e.preventDefault());
+        del.addEventListener('click', () => { editing.draft = ''; saveNote(p); });
+        row.appendChild(del);
+      }
+      const ok = el('button', 'btn save', 'OK'); ok.type = 'button';
+      ok.addEventListener('mousedown', e => e.preventDefault());
+      ok.addEventListener('click', () => saveNote(p));
+      row.appendChild(ok);
+      box.append(ta, row);
+      note.appendChild(box);
+    }
+    return note;
+  }
+  function openNote(p) {
+    editing = { key: p.key, draft: comments.get(p.key) || '' };
+    render();
+  }
+  function saveNote(p) {
+    if (!editing || editing.key !== p.key) return;
+    setComment(p, editing.draft);
+    editing = null;
+    render();
   }
 
   function buildSlot(s, i, mini) {
@@ -736,7 +873,14 @@
       input.setAttribute('aria-label', 'Url de la photo ' + (i + 1));
       const x = el('button', 'x', '×');
       x.type = 'button'; x.title = 'Libérer cette case';
-      row.append(n, input, x);
+      const cm = el('button', 'cm'); cm.type = 'button'; cm.innerHTML = NOTE_SVG;
+      cm.addEventListener('click', () => {
+        const s = currentSlots[i];
+        if (!s || !s.photo) return;
+        openNote(s.photo);
+        slotsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      row.append(n, input, cm, x);
       urlList.appendChild(row);
       const r = { row, input, rendered: '' };
       urlRows.push(r);
@@ -774,12 +918,24 @@
       r.rendered = s.photo ? urlOf(s.photo) : '';
       if (document.activeElement !== r.input) r.input.value = r.rendered;
       r.input.title = s.photo ? `${s.photo.taxon} — ${s.photo.login} — ${s.photo.license}` : '';
+      const c = s.photo && comments.get(s.photo.key);
+      const cm = r.row.querySelector('.cm');
+      cm.classList.toggle('on', !!c);
+      cm.title = c ? 'Commentaire : ' + c : '';
     });
   }
 
   const URL_RE = /(?:(\d+)\s*[-–]\s*)?(?:https?:\/\/)?(?:[\w-]+\.)?inaturalist\.[a-z.]+\/observations\/(\d+)/gi;
   function parseAll(text) {
-    return [...String(text).matchAll(URL_RE)].map(m => ({ idx: m[1] ? parseInt(m[1], 10) : 1, obsId: parseInt(m[2], 10) }));
+    const out = [];
+    String(text).split(/\r?\n/).forEach(line => {
+      const h = line.indexOf('##');
+      const urlPart = h >= 0 ? line.slice(0, h) : line;
+      const ms = [...urlPart.matchAll(URL_RE)].map(m => ({ idx: m[1] ? parseInt(m[1], 10) : 1, obsId: parseInt(m[2], 10) }));
+      if (ms.length && h >= 0) ms[ms.length - 1].comment = cleanComment(line.slice(h + 2));
+      out.push(...ms);
+    });
+    return out;
   }
 
   async function commitUrl(i, text, fromEnter) {
@@ -819,13 +975,14 @@
     }
     r.row.classList.remove('error');
     fixAt(photo, i, 'move');
+    if (m.comment) setComment(photo, m.comment);   // a url without ## keeps its existing comment
     render();
     r.input.value = r.rendered;   // focused inputs are skipped by renderUrls
     if (!licenseOk(photo)) toast(`Attention : licence ${photo.license} (hors CC0 / CC BY / CC BY-NC)`);
   }
 
   $('copy-urls').addEventListener('click', async () => {
-    const text = currentSlots.filter(s => s.photo).map(s => urlOf(s.photo)).join('\n');
+    const text = currentSlots.filter(s => s.photo).map(s => withComment(s.photo)).join('\n');
     if (!text) { toast('Aucune url à copier'); return; }
     try { await navigator.clipboard.writeText(text); }
     catch (e) {
@@ -874,7 +1031,8 @@
     meta.appendChild(lic);
     const a = el('a', null, urlOf(p));
     a.href = p.uri; a.target = '_blank'; a.rel = 'noopener';
-    body.append(meta, a);
+    const cn = el('div', 'card-note'); cn.hidden = true;
+    body.append(meta, a, cn);
     card.append(top, body);
 
     a.addEventListener('click', e => e.stopPropagation());
@@ -945,6 +1103,8 @@
       card.classList.toggle('is-fixed', !!(info && info.fixed));
       const isRes = reserved.has(key);
       card.classList.toggle('is-reserved', isRes);
+      const cn = card.querySelector('.card-note'), c = comments.get(key);
+      cn.hidden = !c; cn.textContent = c ? '💬 ' + c : ''; cn.title = c || '';
       const rb = card.querySelector('.reserve');
       rb.title = isRes ? (isFixedKey(key) ? 'Réservée (photo fixée)' : 'Réservée — cliquer pour ne plus la garder') : 'Réserver : garder cette photo entre les recherches';
       if (!info) { b.className = 'badge'; b.textContent = ''; }
@@ -1117,30 +1277,133 @@
     // in the top row, index among slots that have a photo
     lb.i = source === 'slots' ? currentSlots.slice(0, i).filter(s => s.photo).length : Math.max(0, i);
     lb.open = true; lb.key = null;
-    lbEl.classList.add('open'); lbEl.classList.remove('zoomed');
+    lbEl.classList.add('open'); lbEl.classList.remove('zoomed', 'loading-orig');
     document.body.style.overflow = 'hidden';
     renderLb();
   }
+  // Not zoomed: the medium image is shown stretched to the size the large one will have,
+  // so the picture sharpens when the large one arrives instead of jumping in size.
+  // Zoomed (click on the image): the original is loaded; the current image is shown
+  // stretched to the expected original size meanwhile. Moving the cursor pans the image.
+  const LARGE_MAX = 1024, ORIG_MAX = 2048;   // iNat long-edge sizes of "large" and (max) "original"
+  const origUrl = u => u.replace(/\/(?:medium|large)\.(\w+)/, '/original.$1');
+  let lbDims = null;                 // large image dimensions (basis for the fitted view)
+  let zoomDims = null;               // original image dimensions (basis for the zoomed view)
+  let origSrc = null;                // original loaded for the current photo
+  const pan = { fx: .5, fy: .5 };    // cursor position in the stage, 0..1
+
+  function loadLbImage(p) {
+    lb.key = p.key; lbDims = null; zoomDims = null; origSrc = null;
+    lbEl.classList.remove('loading-orig');
+    lbImg.style.visibility = 'hidden';
+    lbImg.alt = p.taxon;
+    let bigDone = false;
+    const med = new Image(), big = new Image();
+    med.onload = () => {
+      if (lb.key !== p.key || bigDone) return;
+      const k = LARGE_MAX / Math.max(med.naturalWidth, med.naturalHeight);
+      lbDims = { w: Math.round(med.naturalWidth * k), h: Math.round(med.naturalHeight * k) };
+      lbImg.src = med.src; fitLb();
+    };
+    big.onload = () => {
+      if (lb.key !== p.key) return;
+      bigDone = true;
+      lbDims = { w: big.naturalWidth, h: big.naturalHeight };
+      if (!origSrc) lbImg.src = big.src;
+      fitLb();
+    };
+    big.onerror = () => { bigDone = false; };
+    med.src = p.img;
+    big.src = largeUrl(p.img);
+  }
+
+  function stageBox() {
+    const st = $('lb-stage'), cs = getComputedStyle(st);
+    return {
+      w: st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      h: st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    };
+  }
+  function fitSize() {
+    const b = stageBox(), k = Math.min(1, b.w / lbDims.w, b.h / lbDims.h);
+    return { w: Math.round(lbDims.w * k), h: Math.round(lbDims.h * k) };
+  }
+  function zoomSize() {
+    // at least 1.6x the fitted view, even when the original is small
+    const f = fitSize(), d = zoomDims || f;
+    const k = Math.max(1, 1.6 * f.w / d.w);
+    return { w: Math.round(d.w * k), h: Math.round(d.h * k) };
+  }
+  function fitLb() {
+    if (!lbDims) return;
+    const zoomed = lbEl.classList.contains('zoomed');
+    const { w, h } = zoomed ? zoomSize() : fitSize();
+    lbImg.style.width = w + 'px'; lbImg.style.height = h + 'px';
+    if (zoomed) positionZoom(); else { lbImg.style.left = ''; lbImg.style.top = ''; }
+    lbImg.style.visibility = '';
+  }
+  function positionZoom() {
+    if (!lbEl.classList.contains('zoomed')) return;
+    const st = $('lb-stage'), W = st.clientWidth, H = st.clientHeight;
+    const w = lbImg.offsetWidth, h = lbImg.offsetHeight;
+    lbImg.style.left = (w > W ? -(w - W) * pan.fx : (W - w) / 2) + 'px';
+    lbImg.style.top  = (h > H ? -(h - H) * pan.fy : (H - h) / 2) + 'px';
+  }
+  function setPan(e) {
+    const r = $('lb-stage').getBoundingClientRect();
+    pan.fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    pan.fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  }
+  let panRaf = 0;
+  $('lb-stage').addEventListener('pointermove', e => {
+    if (!lbEl.classList.contains('zoomed')) return;
+    setPan(e);
+    if (!panRaf) panRaf = requestAnimationFrame(() => { panRaf = 0; positionZoom(); });
+  });
+
+  function toggleZoom(e) {
+    if (!lbDims) return;
+    if (lbEl.classList.contains('zoomed')) { lbEl.classList.remove('zoomed', 'loading-orig'); fitLb(); return; }
+    setPan(e);
+    lbEl.classList.add('zoomed');
+    if (!origSrc) {
+      const key = lb.key;
+      // provisional size: assume the original is ORIG_MAX px on the long edge
+      const k = ORIG_MAX / Math.max(lbDims.w, lbDims.h);
+      zoomDims = { w: Math.round(lbDims.w * k), h: Math.round(lbDims.h * k) };
+      lbEl.classList.add('loading-orig');
+      const o = new Image();
+      o.onload = () => {
+        if (lb.key !== key) return;
+        origSrc = o.src;
+        // iNat originals are usually ORIG_MAX px: keep the provisional size (no jump),
+        // unless the original is much smaller, in which case show it at its real size
+        if (Math.max(o.naturalWidth, o.naturalHeight) < 0.75 * ORIG_MAX) zoomDims = { w: o.naturalWidth, h: o.naturalHeight };
+        lbImg.src = o.src;
+        lbEl.classList.remove('loading-orig');
+        fitLb();
+      };
+      o.onerror = () => { if (lb.key === key) { lbEl.classList.remove('loading-orig'); zoomDims = { ...lbDims }; fitLb(); } };
+      o.src = origUrl(lbImg.src);
+    }
+    fitLb();
+  }
+  window.addEventListener('resize', () => { if (lb.open) fitLb(); });
+
   function closeLightbox() {
-    lb.open = false; lbEl.classList.remove('open', 'zoomed');
+    lb.open = false; lbEl.classList.remove('open', 'zoomed', 'loading-orig');
     document.body.style.overflow = '';
   }
   function stepLb(d) {
     const n = lbList().length; if (!n) return;
-    lb.i = (lb.i + d + n) % n; lbEl.classList.remove('zoomed'); renderLb();
+    lb.i = (lb.i + d + n) % n; lbEl.classList.remove('zoomed', 'loading-orig'); renderLb();
   }
   function renderLb() {
     const list = lbList();
     if (!list.length) { closeLightbox(); return; }
     lb.i = Math.min(lb.i, list.length - 1);
     const p = list[lb.i];
-    if (lb.key !== p.key) {          // new photo: show medium at once, swap to large when loaded
-      lb.key = p.key;
-      lbImg.src = p.img; lbImg.alt = p.taxon;
-      const big = new Image();
-      big.onload = () => { if (lb.key === p.key) lbImg.src = big.src; };
-      big.src = largeUrl(p.img);
-    }
+    if (lb.key !== p.key) loadLbImage(p);
     const slotIdx = currentSlots.findIndex(s => s.photo && s.photo.key === p.key);
     const isFixed = slotIdx >= 0 && currentSlots[slotIdx].fixed;
 
@@ -1149,6 +1412,7 @@
     info.append(el('div', 't', p.taxon), el('div', 'm', `${p.login} - ${p.quality} - ${p.license}`));
     const a = el('a', null, urlOf(p)); a.href = p.uri; a.target = '_blank'; a.rel = 'noopener';
     info.appendChild(a);
+    if (comments.get(p.key)) info.appendChild(el('div', 'm', '💬 ' + comments.get(p.key)));
     lbBar.appendChild(info);
     if (slotIdx >= 0) lbBar.appendChild(el('span', 'pos' + (isFixed ? ' fixed' : ''), (isFixed ? 'Fixée · ' : 'Auto · ') + (slotIdx + 1)));
     lbBar.appendChild(el('div', 'spacer'));
@@ -1172,7 +1436,7 @@
     const nav = list.length > 1 ? '' : 'none';
     $('lb-prev').style.display = nav; $('lb-next').style.display = nav;
   }
-  lbImg.addEventListener('click', e => { e.stopPropagation(); lbEl.classList.toggle('zoomed'); });
+  lbImg.addEventListener('click', e => { e.stopPropagation(); toggleZoom(e); });
   $('lb-stage').addEventListener('click', e => { if (e.target.id === 'lb-stage') closeLightbox(); });
   $('lb-close').addEventListener('click', closeLightbox);
   $('lb-prev').addEventListener('click', () => stepLb(-1));
