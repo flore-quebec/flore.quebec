@@ -87,7 +87,16 @@
     width: max(100%, 260px); background: #fff; border: 1px solid var(--line); border-radius: 8px;
     box-shadow: 0 8px 24px rgba(30,42,33,.18); font-size: 14px; line-height: 1.35;
   }
-  .note-pop { display: none; padding: 9px 11px 8px; white-space: pre-wrap; pointer-events: none; }
+  .note-pop { display: none; padding: 9px 11px 8px; white-space: pre-wrap; }
+  .note-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }  /* hover bridge */
+  .note-line .txt a { pointer-events: none; }             /* collapsed line: click = edit */
+  .md a { color: var(--green-dark); text-decoration: underline; word-break: break-all; }
+  .md strong { font-weight: 600; }
+  .md code { font-family: var(--mono); font-size: .9em; background: #EEF0EB; padding: 0 3px; border-radius: 3px; }
+  .lb-bar .md a { color: #8FD49A; font-family: inherit; font-size: inherit; }
+  .lb-bar .md code { background: #3A443C; }
+  .note-preview { margin-top: 6px; padding: 6px 8px 5px; border-radius: 6px; background: #F6F7F3; font-size: 13px; min-height: 28px; }
+  .note-preview:empty { display: none; }
   .note.has:hover .note-pop { display: block; }
   .note.editing .note-pop { display: none !important; }
   .slot-cell:nth-child(n+5) .note-pop, .slot-cell:nth-child(n+5) .note-edit { left: auto; right: 0; }
@@ -97,6 +106,7 @@
     padding: 7px 8px; font-family: inherit; font-size: 14px; color: var(--ink); outline: none;
   }
   .note-edit textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(63,163,77,.18); }
+  .note-edit .row small b { font-weight: 500; }
   .note-edit .row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
   .note-edit .row small { color: var(--muted); font-size: 12px; margin-right: auto; }
   .note-edit .row .btn { padding: 5px 10px 4px; font-size: 13px; }
@@ -270,6 +280,16 @@
   .results-head { margin-top: 30px; }
   #stats { font-weight: 500; font-size: 22px; }
   #api, #inat { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  #taxon-note { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 16px; }
+  #taxon-note:empty { display: none; }
+  #taxon-note img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+  #taxon-note .fix { color: #8A6100; font-size: 14px; }
+  #taxon-note.err { color: var(--danger); }
+  .sp-wrap { position: relative; }
+  .ac .sp-item { display: flex; align-items: center; gap: 9px; }
+  .ac .sp-item img { width: 30px; height: 30px; border-radius: 5px; object-fit: cover; background: #EEF0EB; flex: none; }
+  .ac .sp-item span { line-height: 1.2; }
+  .ac .sp-item i { font-weight: 500; }
   #api a, #inat a { word-break: break-all; }
 
   .gallery {
@@ -457,10 +477,12 @@
         <li class="new">Glissez ensuite les photos d'une case à l'autre dans la rangée du haut pour changer leur ordre. Vous pouvez aussi glisser une photo de la galerie directement dans une case du haut</li>
         <li class="new">Cliquez sur la loupe d'une photo pour l'agrandir en plein écran (clic sur l'image pour zoomer sur l'original, puis déplacez le curseur pour l'explorer; flèches ← → pour défiler, F pour fixer ou retirer, R pour réserver, Échap pour fermer)</li>
         <li class="new">Cliquez sur le signet (en bas à gauche d'une photo) pour la réserver : les photos réservées (en jaune) sont gardées au début de la galerie d'une recherche à l'autre, jusqu'à ce que vous cliquiez de nouveau sur le signet ou sur « Vider les réservées ». Une photo fixée est automatiquement réservée et le reste si elle est retirée des 8</li>
-        <li class="new">Cliquez sur la petite boîte sous une photo du haut pour y ajouter un commentaire (Entrée pour enregistrer); survolez-la pour lire le commentaire au complet. Le commentaire reste associé à la photo (et à son url) même si l'ordre change ou si la photo est retirée des 8, et il est copié avec l'url, précédé de ## (ex. 2-https://www.inaturalist.org/observations/123456 ##L'inflorescence est ouverte.)</li>
+        <li class="new">Cliquez sur la petite boîte sous une photo du haut pour y ajouter un commentaire (Entrée pour enregistrer; mettre les espèces en _italique_); survolez-la pour lire le commentaire au complet. Le commentaire reste associé à la photo (et à son url) même si l'ordre change ou si la photo est retirée des 8, et il est copié avec l'url, précédé de ## (ex. 2-https://www.inaturalist.org/observations/123456 ##L'inflorescence est ouverte.)</li>
         <li class="new">Les photos fixées et leurs urls (en vert) restent en place même si vous changez les paramètres de recherche. Retirez-les avec × ou en les glissant vers la galerie</li>
         <li class="new">Vous pouvez aussi coller une url (ex. 2-https://www.inaturalist.org/observations/123456) dans la boîte des urls pour fixer la photo à cette position; le chiffre avant le tiret est le numéro de la photo dans l'observation</li>
         <li>Le Québec est la région par défaut; ajoutez d'autres régions au besoin. Si la boîte demeure vide, aucune région ne sera sélectionnée</li>
+        <li class="new">Tapez le nom latin ou français de l'espèce (ou le début) et choisissez dans la liste; en cas de faute de frappe, l'espèce la plus probable est utilisée et indiquée au-dessus de la galerie</li>
+        <li class="new">Une recherche avec une autre espèce retire les photos fixées et réservées de l'espèce précédente : une seule espèce est affichée à la fois</li>
         <li>Séparez les noms d'observateurs par une virgule</li>
         <li>Si aucun observateur n'est indiqué, tous les observateurs seront considérés</li>
         <li>Seules les photos avec une licence CC0, CC BY ou CC BY-NC sont présentées</li>
@@ -487,7 +509,10 @@
         </div>
         <div class="form-group">
           <label for="species">Espèce (e.g. Trillium erectum)</label>
-          <input type="text" id="species" name="species" required>
+          <div class="sp-wrap">
+            <input type="text" id="species" name="species" required autocomplete="off" placeholder="Nom latin ou français">
+            <div class="ac" id="species-ac"></div>
+          </div>
         </div>
         <div class="form-group">
           <label for="quality">Qualité</label>
@@ -519,6 +544,7 @@
   </section>
 
   <section class="results-head">
+    <div id="taxon-note"></div>
     <div id="stats"></div>
     <div id="api"></div>
     <div id="inat"></div>
@@ -561,6 +587,8 @@
   let targetSlot = null;              // slot chosen by click, for the "Fixer" buttons
   let drag = null;                    // {type:'gallery'|'slot', key, slot}
   let searchToken = 0;
+  let lastTaxon = null;               // taxon {id, name} of the last successful search
+  let pickedTaxon = null;             // taxon chosen in the species suggestions
   let places = [{ ...DEFAULT_PLACE }];
   const reserved = loadReserved();    // key -> photo, kept between searches
   const comments = loadComments();    // photo key -> comment (follows the photo/url, not the slot)
@@ -571,6 +599,30 @@
   }
   function saveComments() {
     try { localStorage.setItem(COMMENT_KEY, JSON.stringify(Object.fromEntries(comments))); } catch (e) {}
+  }
+  // Minimal, safe inline Markdown -> HTML (everything is escaped first):
+  // **gras** / __gras__, *italique* / _italique_, ~~barré~~, `code`, [texte](https://…), bare https:// links.
+  function mdInline(src) {
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const keep = [];
+    const hold = html => '\u0000' + (keep.push(html) - 1) + '\u0000';
+    const link = u => `<a href="${esc(u)}" target="_blank" rel="noopener">`;
+    let t = String(src || '').replace(/\u0000/g, '');
+    t = t.replace(/`([^`]+)`/g, (_, c) => hold('<code>' + esc(c) + '</code>'));
+    t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, txt, u) => hold(link(u)) + txt + hold('</a>'));
+    t = t.replace(/https?:\/\/[^\s<>"'\]\u0000]*[^\s<>"'\])\u0000.,;:!?]/g, u => hold(link(u) + esc(u) + '</a>'));
+    t = esc(t);
+    t = t.replace(/\*\*(?=\S)(.+?)\*\*/g, '<strong>$1</strong>');
+    t = t.replace(/(^|[^\w])__(?=\S)(.+?)__(?!\w)/g, '$1<strong>$2</strong>');
+    t = t.replace(/(^|[^\w*])\*(?=\S)(.+?)\*(?![\w*])/g, '$1<em>$2</em>');
+    t = t.replace(/(^|[^\w])_(?=\S)(.+?)_(?!\w)/g, '$1<em>$2</em>');
+    t = t.replace(/~~(?=\S)(.+?)~~/g, '<del>$1</del>');
+    return t.replace(/\u0000(\d+)\u0000/g, (_, n) => keep[n]);
+  }
+  function mdEl(tag, cls, text, prefix) {
+    const e = el(tag, (cls ? cls + ' ' : '') + 'md');
+    e.innerHTML = (prefix || '') + mdInline(text);
+    return e;
   }
   const cleanComment = t => String(t || '').replace(/\s*\n+\s*/g, ' ').trim();
   function setComment(photo, text) {
@@ -613,6 +665,7 @@
       uri: obs.uri || ('https://www.inaturalist.org/observations/' + obs.id),
       img: p.url.replace('square', 'medium'),
       taxon: (obs.taxon && obs.taxon.name) || obs.species_guess || 'Espèce inconnue',
+      lineage: obs.taxon ? [...(obs.taxon.ancestor_ids || []), obs.taxon.id] : [],
       login: (obs.user && obs.user.login) || '',
       quality: obs.quality_grade || '',
       license: license || 'aucune licence'
@@ -723,10 +776,10 @@
     if (c) note.classList.add('has');
     const line = el('div', 'note-line');
     line.innerHTML = NOTE_SVG;
-    line.appendChild(el('span', 'txt', c || 'Commentaire…'));
+    line.appendChild(c ? mdEl('span', 'txt', c) : el('span', 'txt', 'Commentaire…'));
     line.title = c ? '' : 'Ajouter un commentaire';
     note.appendChild(line);
-    if (c) note.appendChild(el('div', 'note-pop', c));
+    if (c) note.appendChild(mdEl('div', 'note-pop', c));
     line.addEventListener('click', () => openNote(p));
 
     if (editing && editing.key === p.key) {
@@ -734,7 +787,8 @@
       const box = el('div', 'note-edit');
       const ta = el('textarea');
       ta.value = editing.draft; ta.placeholder = 'Ex. L\'inflorescence est ouverte.';
-      ta.addEventListener('input', () => { editing.draft = ta.value; });
+      const prev = mdEl('div', 'note-preview', editing.draft);
+      ta.addEventListener('input', () => { editing.draft = ta.value; prev.innerHTML = mdInline(ta.value); });
       ta.addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveNote(p); }
         else if (e.key === 'Escape') { editing = null; render(); }
@@ -743,7 +797,8 @@
         if (editing && editing.key === p.key && !box.contains(document.activeElement)) saveNote(p);
       }, 150));
       const row = el('div', 'row');
-      row.appendChild(el('small', null, 'Entrée = enregistrer · Échap = annuler'));
+      const hint = el('small'); hint.innerHTML = 'Entrée = enregistrer · Échap = annuler<br>Mettre les espèces en _italique_';
+      row.appendChild(hint);
       if (c) {
         const del = el('button', 'btn ghost', 'Effacer'); del.type = 'button';
         del.addEventListener('mousedown', e => e.preventDefault());
@@ -754,7 +809,7 @@
       ok.addEventListener('mousedown', e => e.preventDefault());
       ok.addEventListener('click', () => saveNote(p));
       row.appendChild(ok);
-      box.append(ta, row);
+      box.append(ta, prev, row);
       note.appendChild(box);
     }
     return note;
@@ -973,6 +1028,16 @@
       }
       r.row.classList.remove('loading');
     }
+    // one species at a time
+    const others = [...reserved.values()].filter(x => x.key !== photo.key);
+    const wrong = lastTaxon
+      ? !belongsTo(photo, lastTaxon)
+      : (others.length && !others.some(x => x.taxon === photo.taxon));
+    if (wrong) {
+      r.row.classList.add('error');
+      urlMsg.textContent = `Ligne ${i + 1} : cette photo est de ${photo.taxon}, pas de ${lastTaxon ? lastTaxon.name : others[0].taxon} (une seule espèce à la fois)`;
+      return;
+    }
     r.row.classList.remove('error');
     fixAt(photo, i, 'move');
     if (m.comment) setComment(photo, m.comment);   // a url without ## keeps its existing comment
@@ -1031,7 +1096,8 @@
     meta.appendChild(lic);
     const a = el('a', null, urlOf(p));
     a.href = p.uri; a.target = '_blank'; a.rel = 'noopener';
-    const cn = el('div', 'card-note'); cn.hidden = true;
+    const cn = el('div', 'card-note md'); cn.hidden = true;
+    cn.addEventListener('click', e => { if (e.target.closest('a')) e.stopPropagation(); });
     body.append(meta, a, cn);
     card.append(top, body);
 
@@ -1104,7 +1170,7 @@
       const isRes = reserved.has(key);
       card.classList.toggle('is-reserved', isRes);
       const cn = card.querySelector('.card-note'), c = comments.get(key);
-      cn.hidden = !c; cn.textContent = c ? '💬 ' + c : ''; cn.title = c || '';
+      cn.hidden = !c; cn.innerHTML = c ? '💬 ' + mdInline(c) : ''; cn.title = c || '';
       const rb = card.querySelector('.reserve');
       rb.title = isRes ? (isFixedKey(key) ? 'Réservée (photo fixée)' : 'Réservée — cliquer pour ne plus la garder') : 'Réserver : garder cette photo entre les recherches';
       if (!info) { b.className = 'badge'; b.textContent = ''; }
@@ -1179,6 +1245,98 @@
   regionInput.addEventListener('blur', () => setTimeout(closeAc, 120));
   chipsEl.addEventListener('click', e => { if (e.target === chipsEl) regionInput.focus(); });
 
+  // ---------- species resolution ----------
+  // A photo belongs to a taxon if the taxon is in its lineage (subspecies/varieties included);
+  // photos saved by older versions have no lineage, so fall back on the name.
+  function belongsTo(p, t) {
+    if (p.lineage && p.lineage.length) return p.lineage.includes(t.id);
+    return (p.taxon || '').toLowerCase().startsWith(t.name.toLowerCase());
+  }
+  const isSpeciesLevel = t => t && t.name && t.is_active !== false && t.rank_level != null && t.rank_level <= 10;
+  // 1) autocomplete (prefixes, partial and common names), 2) site search, 3) /taxa (fuzzy: typos).
+  // Keep species-level taxa only; prefer an exact match on the scientific or a common name.
+  async function resolveTaxon(q) {
+    const ql = q.toLowerCase().replace(/\s+/g, ' ');
+    const enc = encodeURIComponent(q);
+    const urls = [
+      `${API}/taxa/autocomplete?q=${enc}&locale=fr&per_page=30&is_active=true`,
+      `${API}/search?q=${enc}&sources=taxa&locale=fr&per_page=30`,
+      `${API}/taxa?q=${enc}&locale=fr&per_page=30&is_active=true`
+    ];
+    for (const u of urls) {
+      try {
+        const d = await (await fetch(u)).json();
+        const list = (d.results || []).map(r => r.record || r).filter(isSpeciesLevel);
+        if (!list.length) continue;
+        const exact = list.find(t => t.name.toLowerCase() === ql
+          || (t.matched_term || '').toLowerCase() === ql
+          || (t.preferred_common_name || '').toLowerCase() === ql);
+        return exact || list[0];
+      } catch (e) { /* try the next endpoint */ }
+    }
+    return null;
+  }
+  function showTaxonNote(t, typed) {
+    const n = $('taxon-note');
+    n.className = ''; n.innerHTML = '';
+    const ph = t.default_photo && (t.default_photo.square_url || t.default_photo.url);
+    if (ph) { const im = el('img'); im.src = ph; im.alt = ''; n.appendChild(im); }
+    const d = el('div');
+    d.append(document.createTextNode('Espèce : '), el('i', null, t.name));
+    if (t.preferred_common_name) d.append(document.createTextNode(' (' + t.preferred_common_name + ')'));
+    const norm = x => (x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (typed && norm(typed) !== norm(t.name) && norm(typed) !== norm(t.preferred_common_name)) {
+      d.append(document.createTextNode(' '), el('span', 'fix', `— espèce la plus probable pour « ${typed} »`));
+    }
+    n.appendChild(d);
+  }
+
+  // suggestions under the species box
+  const spInput = $('species'), spAc = $('species-ac');
+  let spItems = [], spActive = -1, spTimer = null, spToken = 0;
+  function closeSp() { spAc.classList.remove('open'); spItems = []; spActive = -1; }
+  function pickSp(t) { pickedTaxon = t; spInput.value = t.name; closeSp(); }
+  function renderSp() {
+    spAc.innerHTML = '';
+    if (!spItems.length) { closeSp(); return; }
+    spItems.forEach((t, k) => {
+      const d = el('div', 'sp-item' + (k === spActive ? ' active' : ''));
+      const im = el('img'); im.alt = '';
+      if (t.default_photo && t.default_photo.square_url) im.src = t.default_photo.square_url;
+      const tx = el('span');
+      tx.appendChild(el('i', null, t.name));
+      if (t.preferred_common_name) { tx.appendChild(document.createElement('br')); tx.appendChild(el('small', null, t.preferred_common_name)); }
+      d.append(im, tx);
+      d.addEventListener('mousedown', e => { e.preventDefault(); pickSp(t); });
+      spAc.appendChild(d);
+    });
+    spAc.classList.add('open');
+  }
+  spInput.addEventListener('input', () => {
+    pickedTaxon = null;
+    clearTimeout(spTimer);
+    const q = spInput.value.trim();
+    if (q.length < 3) { closeSp(); return; }
+    spTimer = setTimeout(async () => {
+      const tok = ++spToken;
+      try {
+        const d = await (await fetch(`${API}/taxa/autocomplete?q=${encodeURIComponent(q)}&locale=fr&per_page=30&is_active=true`)).json();
+        if (tok !== spToken) return;
+        spItems = (d.results || []).filter(isSpeciesLevel).slice(0, 8);
+        spActive = -1;
+        renderSp();
+      } catch (e) { closeSp(); }
+    }, 250);
+  });
+  spInput.addEventListener('keydown', e => {
+    if (!spAc.classList.contains('open')) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); spActive = (spActive + 1) % spItems.length; renderSp(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); spActive = (spActive - 1 + spItems.length) % spItems.length; renderSp(); }
+    else if (e.key === 'Enter' && spActive >= 0) { e.preventDefault(); pickSp(spItems[spActive]); }
+    else if (e.key === 'Escape') closeSp();
+  });
+  spInput.addEventListener('blur', () => setTimeout(closeSp, 120));
+
   // ---------- search ----------
   $('search-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1193,8 +1351,23 @@
 
     if (!species) { $('stats').textContent = ''; showGalleryMsg('Il faut indiquer une espèce!'); return; }
 
+    // find the most probable species for what was typed (handles partial names, French names, typos)
+    $('taxon-note').className = '';
+    $('taxon-note').textContent = '';
+    const taxon = (pickedTaxon && pickedTaxon.name === species) ? pickedTaxon : await resolveTaxon(species);
+    if (tok !== searchToken) return;
+    if (!taxon) {
+      $('stats').textContent = '';
+      $('taxon-note').className = 'err';
+      $('taxon-note').textContent = `Aucune espèce trouvée pour « ${species} ». La sélection actuelle est conservée.`;
+      return;
+    }
+    showTaxonNote(taxon, species);
+    $('species').value = taxon.name;
+    pickedTaxon = taxon;
+
     const params = new URLSearchParams();
-    params.append('q', species);
+    params.append('taxon_id', taxon.id);
     if (places.length) params.append('place_id', places.map(p => p.id).join(','));
     if (users.length) params.append('user_id', users.join(','));
     if (quality && quality !== 'any') params.append('quality_grade', quality);
@@ -1212,18 +1385,26 @@
       }
       if (tok !== searchToken) return;   // a newer search started
 
-      const sp = species.toLowerCase();
       const photos = [];
-      let taxon = null;
       results.forEach(obs => {
         if (!obs.photos || !obs.photos.length || !obs.taxon || !obs.taxon.name) return;
-        if (!obs.taxon.name.toLowerCase().includes(sp)) return;
-        if (!taxon) taxon = obs.taxon;
         obs.photos.forEach((ph, i) => {
           const p = makePhoto(obs, i);
           if (licenseOk(p)) photos.push(p);
         });
       });
+
+      // one species at a time: drop fixed/reserved photos that don't belong to the new species
+      // (only when the new search found something, so a typo doesn't wipe the selection)
+      let dropped = 0;
+      if (photos.length) {
+        const belongs = p => belongsTo(p, taxon);
+        fixed = fixed.map(p => (p && !belongs(p)) ? null : p);
+        [...reserved.values()].forEach(p => { if (!belongs(p)) { reserved.delete(p.key); dropped++; } });
+        if (editing && !reserved.has(editing.key)) editing = null;
+        if (dropped) targetSlot = null;
+        lastTaxon = { id: taxon.id, name: taxon.name };
+      }
 
       $('stats').textContent = `${results.length} observations incluses sur un total de ${data1.total_results || 0} · ${photos.length} photos` + (reserved.size ? ` (+ ${reserved.size} réservées en tête de galerie)` : '');
       $('api').innerHTML = 'API iNaturalist : ';
@@ -1244,6 +1425,7 @@
       setGallery([...reserved.values(), ...photos.filter(p => !reserved.has(p.key))]);
       if (!gallery.length) showGalleryMsg('Aucun résultat.');
       render();
+      if (dropped) toast(`${dropped} photo(s) fixée(s) ou réservée(s) d'une autre espèce retirée(s)`);
     } catch (err) {
       if (tok !== searchToken) return;
       console.error('Error fetching data:', err);
@@ -1412,7 +1594,7 @@
     info.append(el('div', 't', p.taxon), el('div', 'm', `${p.login} - ${p.quality} - ${p.license}`));
     const a = el('a', null, urlOf(p)); a.href = p.uri; a.target = '_blank'; a.rel = 'noopener';
     info.appendChild(a);
-    if (comments.get(p.key)) info.appendChild(el('div', 'm', '💬 ' + comments.get(p.key)));
+    if (comments.get(p.key)) info.appendChild(mdEl('div', 'm', comments.get(p.key), '💬 '));
     lbBar.appendChild(info);
     if (slotIdx >= 0) lbBar.appendChild(el('span', 'pos' + (isFixed ? ' fixed' : ''), (isFixed ? 'Fixée · ' : 'Auto · ') + (slotIdx + 1)));
     lbBar.appendChild(el('div', 'spacer'));
